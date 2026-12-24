@@ -1,318 +1,97 @@
 {
-  "_note": "Source of truth for colour. Every theme is pinned: its values are used exactly as written, so each one can be read here and checked by the contrast audit. 'pop' is the second colour: a tint for the one thing that needs a person, never a fill and never body text. Themes that leave it out reuse their accent.",
-  "default": "rani",
+  "_note": "Source of truth for colour and type. `base` holds the neutrals, shared by every theme. A theme adds three colours, each with one job: accent (the main action and the main series), pop (needs a person, always warm) and run (in progress, always cool). The Ink values are the text colour on top of each fill.",
+  "default": { "theme": "cobalt", "mode": "dark" },
+  "base": {
+    "dark": {
+      "ground": "#000000",
+      "tile": "#1A1A1B",
+      "raised": "#29292B",
+      "line": "#363637",
+      "ink": "#F6F6F8",
+      "muted": "#ACACAF",
+      "quiet": "#74747C"
+    },
+    "light": {
+      "ground": "#EDEDF0",
+      "tile": "#FFFFFF",
+      "raised": "#FFFFFF",
+      "line": "#C9C9CF",
+      "ink": "#0F0F12",
+      "muted": "#55555D",
+      "quiet": "#8B8B94"
+    }
+  },
   "themes": {
+    "cobalt": {
+      "label": "strong blue",
+      "dark": { "accent": "#5B7CFF", "accentInk": "#0B0B0D", "pop": "#FFB800", "popInk": "#0B0B0D", "run": "#16D3B0", "runInk": "#0B0B0D" },
+      "light": { "accent": "#2F55F0", "accentInk": "#FFFFFF", "pop": "#FFB800", "popInk": "#0B0B0D", "run": "#2FD6B8", "runInk": "#0B0B0D" }
+    },
+    "sky": {
+      "label": "clear blue",
+      "dark": { "accent": "#22B4FF", "accentInk": "#0B0B0D", "pop": "#FF9A1F", "popInk": "#0B0B0D", "run": "#3DDC97", "runInk": "#0B0B0D" },
+      "light": { "accent": "#0070C9", "accentInk": "#FFFFFF", "pop": "#FFA02E", "popInk": "#0B0B0D", "run": "#4FDB9F", "runInk": "#0B0B0D" }
+    },
+    "teal": {
+      "label": "deep sea",
+      "dark": { "accent": "#00CFC1", "accentInk": "#0B0B0D", "pop": "#FF7A45", "popInk": "#0B0B0D", "run": "#9C94FF", "runInk": "#0B0B0D" },
+      "light": { "accent": "#007A72", "accentInk": "#FFFFFF", "pop": "#FF8A5C", "popInk": "#0B0B0D", "run": "#A9A2FF", "runInk": "#0B0B0D" }
+    },
+    "emerald": {
+      "label": "bright green",
+      "dark": { "accent": "#12D67A", "accentInk": "#0B0B0D", "pop": "#FF8A3D", "popInk": "#0B0B0D", "run": "#5AA2FF", "runInk": "#0B0B0D" },
+      "light": { "accent": "#00804A", "accentInk": "#FFFFFF", "pop": "#FF8A3D", "popInk": "#0B0B0D", "run": "#6FB0FF", "runInk": "#0B0B0D" }
+    },
+    "lime": {
+      "label": "lime and leaf",
+      "dark": { "accent": "#B4F000", "accentInk": "#0B0B0D", "pop": "#FF8A1F", "popInk": "#0B0B0D", "run": "#8C96FF", "runInk": "#0B0B0D" },
+      "light": { "accent": "#5B8C00", "accentInk": "#0B0B0D", "pop": "#FF962F", "popInk": "#0B0B0D", "run": "#9BA4FF", "runInk": "#0B0B0D" }
+    },
+    "saffron": {
+      "label": "gold",
+      "dark": { "accent": "#FFCC00", "accentInk": "#0B0B0D", "pop": "#FF6A3D", "popInk": "#0B0B0D", "run": "#4DA8FF", "runInk": "#0B0B0D" },
+      "light": { "accent": "#AD7900", "accentInk": "#0B0B0D", "pop": "#FF7F57", "popInk": "#0B0B0D", "run": "#62B2FF", "runInk": "#0B0B0D" }
+    },
+    "tangerine": {
+      "label": "full orange",
+      "dark": { "accent": "#FF8A00", "accentInk": "#0B0B0D", "pop": "#FF5468", "popInk": "#0B0B0D", "run": "#33C3F0", "runInk": "#0B0B0D" },
+      "light": { "accent": "#DE5A00", "accentInk": "#0B0B0D", "pop": "#FF6B7C", "popInk": "#0B0B0D", "run": "#45C9F2", "runInk": "#0B0B0D" }
+    },
+    "signal": {
+      "label": "signal red",
+      "dark": { "accent": "#FF4D3D", "accentInk": "#0B0B0D", "pop": "#FFC400", "popInk": "#0B0B0D", "run": "#3FB8FF", "runInk": "#0B0B0D" },
+      "light": { "accent": "#D12A1D", "accentInk": "#FFFFFF", "pop": "#FFC400", "popInk": "#0B0B0D", "run": "#55C0FF", "runInk": "#0B0B0D" }
+    },
     "rani": {
-      "label": "dusty rose and warm amber",
-      "pinned": true,
-      "dark": {
-        "ground": "#141115",
-        "tile": "#201C22",
-        "tileBack": "#29242B",
-        "raised": "#36303B",
-        "line": "#2F2A32",
-        "lineSoft": "#231F26",
-        "ink": "#E9E3E7",
-        "muted": "#A59CA3",
-        "faded": "#7A7179",
-        "accent": "#E4789F",
-        "accentInk": "#141115",
-        "pop": "#DB9461",
-        "popInk": "#1A0F08"
-      },
-      "light": {
-        "ground": "#F5F0F1",
-        "tile": "#FFFFFF",
-        "tileBack": "#F1EAEC",
-        "raised": "#FFFFFF",
-        "line": "#E4DADD",
-        "lineSoft": "#EFE7E9",
-        "ink": "#2B2327",
-        "muted": "#6F636A",
-        "faded": "#92868C",
-        "accent": "#B04373",
-        "accentInk": "#FFFFFF",
-        "pop": "#94562B",
-        "popInk": "#FFFFFF"
-      }
+      "label": "hot magenta",
+      "dark": { "accent": "#FF4DA0", "accentInk": "#0B0B0D", "pop": "#FFB800", "popInk": "#0B0B0D", "run": "#2FC8F0", "runInk": "#0B0B0D" },
+      "light": { "accent": "#CC1573", "accentInk": "#FFFFFF", "pop": "#FFB800", "popInk": "#0B0B0D", "run": "#45CEF2", "runInk": "#0B0B0D" }
     },
-    "gulabi": {
-      "label": "home",
-      "pinned": true,
-      "dark": {
-        "ground": "#17121A",
-        "tile": "#251C2A",
-        "tileBack": "#2E2335",
-        "raised": "#3A2D42",
-        "line": "#342A36",
-        "lineSoft": "#271F2B",
-        "ink": "#F5EEF0",
-        "muted": "#A89AA2",
-        "faded": "#6E6072",
-        "accent": "#F28DAE",
-        "accentInk": "#17121A"
-      },
-      "light": {
-        "ground": "#F7F2F1",
-        "tile": "#FFFFFF",
-        "tileBack": "#F4ECEA",
-        "raised": "#FFFFFF",
-        "line": "#E6DAD9",
-        "lineSoft": "#F0E7E5",
-        "ink": "#2E1F27",
-        "muted": "#7A6A70",
-        "faded": "#A5949B",
-        "accent": "#B53A61",
-        "accentInk": "#FBF8F7"
-      }
+    "violet": {
+      "label": "electric violet",
+      "dark": { "accent": "#9B73FF", "accentInk": "#0B0B0D", "pop": "#FFC233", "popInk": "#0B0B0D", "run": "#2DD4BF", "runInk": "#0B0B0D" },
+      "light": { "accent": "#6A3DF0", "accentInk": "#FFFFFF", "pop": "#FFC233", "popInk": "#0B0B0D", "run": "#3FD8C5", "runInk": "#0B0B0D" }
     },
-    "neel": {
-      "label": "blue pottery, cornflower and amber",
-      "pinned": true,
-      "dark": {
-        "ground": "#10131A",
-        "tile": "#1A1F29",
-        "tileBack": "#222835",
-        "raised": "#2E3544",
-        "line": "#2A303D",
-        "lineSoft": "#1E232D",
-        "ink": "#E6E9EF",
-        "muted": "#9AA3B2",
-        "faded": "#6B7487",
-        "accent": "#86A8E8",
-        "accentInk": "#10131A",
-        "pop": "#E0A86A",
-        "popInk": "#1A0F08"
-      },
-      "light": {
-        "ground": "#F2F4F8",
-        "tile": "#FFFFFF",
-        "tileBack": "#EDF0F6",
-        "raised": "#FFFFFF",
-        "line": "#DDE2EC",
-        "lineSoft": "#E8ECF3",
-        "ink": "#1D2330",
-        "muted": "#5F6980",
-        "faded": "#848D9E",
-        "accent": "#2F57A8",
-        "accentInk": "#FFFFFF",
-        "pop": "#8E5A1F",
-        "popInk": "#FFFFFF"
-      }
+    "sand": {
+      "label": "warm stone",
+      "dark": { "accent": "#DDBB86", "accentInk": "#0B0B0D", "pop": "#FF6B35", "popInk": "#0B0B0D", "run": "#6FAEE8", "runInk": "#0B0B0D" },
+      "light": { "accent": "#85642F", "accentInk": "#FFFFFF", "pop": "#FF8052", "popInk": "#0B0B0D", "run": "#82BAEC", "runInk": "#0B0B0D" }
     },
-    "amer": {
-      "label": "sandstone, gold and terracotta",
-      "pinned": true,
-      "dark": {
-        "ground": "#16120E",
-        "tile": "#211B15",
-        "tileBack": "#2A231B",
-        "raised": "#382F25",
-        "line": "#342C22",
-        "lineSoft": "#251F18",
-        "ink": "#EDE6DA",
-        "muted": "#A99F90",
-        "faded": "#776D5F",
-        "accent": "#D9A55B",
-        "accentInk": "#16120E",
-        "pop": "#C8745A",
-        "popInk": "#1A0F08"
-      },
-      "light": {
-        "ground": "#F6F1E8",
-        "tile": "#FFFCF7",
-        "tileBack": "#F0E9DC",
-        "raised": "#FFFFFF",
-        "line": "#E5DCCB",
-        "lineSoft": "#EEE7D8",
-        "ink": "#2B2218",
-        "muted": "#6E6352",
-        "faded": "#958977",
-        "accent": "#8F5A12",
-        "accentInk": "#FFFFFF",
-        "pop": "#A24B33",
-        "popInk": "#FFFFFF"
-      }
-    },
-    "makrana": {
-      "label": "marble, sea green and brass",
-      "pinned": true,
-      "dark": {
-        "ground": "#0F1413",
-        "tile": "#18201E",
-        "tileBack": "#1F2927",
-        "raised": "#2B3633",
-        "line": "#26302D",
-        "lineSoft": "#1B2321",
-        "ink": "#E5EBE8",
-        "muted": "#94A39E",
-        "faded": "#66746F",
-        "accent": "#6CC4A1",
-        "accentInk": "#0F1413",
-        "pop": "#D9B36B",
-        "popInk": "#1A0F08"
-      },
-      "light": {
-        "ground": "#F1F5F3",
-        "tile": "#FFFFFF",
-        "tileBack": "#EAF0ED",
-        "raised": "#FFFFFF",
-        "line": "#D9E3DF",
-        "lineSoft": "#E6EDEA",
-        "ink": "#17211E",
-        "muted": "#55645F",
-        "faded": "#7F8E89",
-        "accent": "#0F7452",
-        "accentInk": "#FFFFFF",
-        "pop": "#8A6420",
-        "popInk": "#FFFFFF"
-      }
-    },
-    "sanjh": {
-      "label": "dusk, peach and lavender",
-      "pinned": true,
-      "dark": {
-        "ground": "#14111B",
-        "tile": "#1E1927",
-        "tileBack": "#272031",
-        "raised": "#342C40",
-        "line": "#2D2639",
-        "lineSoft": "#211C2B",
-        "ink": "#ECE7F0",
-        "muted": "#A399AE",
-        "faded": "#766C82",
-        "accent": "#E8977A",
-        "accentInk": "#14111B",
-        "pop": "#A992E6",
-        "popInk": "#1A0F08"
-      },
-      "light": {
-        "ground": "#F6F1F4",
-        "tile": "#FFFFFF",
-        "tileBack": "#F0E9EE",
-        "raised": "#FFFFFF",
-        "line": "#E4D9E0",
-        "lineSoft": "#EEE6EB",
-        "ink": "#2A2030",
-        "muted": "#6F6378",
-        "faded": "#92869C",
-        "accent": "#B4492B",
-        "accentInk": "#FFFFFF",
-        "pop": "#6B54B4",
-        "popInk": "#FFFFFF"
-      }
-    },
-    "calm": {
-      "label": "neutral ground, muted rose and tan",
-      "pinned": true,
-      "dark": {
-        "ground": "#141517",
-        "tile": "#1D1F22",
-        "tileBack": "#24272B",
-        "raised": "#2B2E33",
-        "line": "#2E3136",
-        "lineSoft": "#222428",
-        "ink": "#E7E8EA",
-        "muted": "#9A9EA6",
-        "faded": "#6C7078",
-        "accent": "#D6879F",
-        "accentInk": "#141517",
-        "pop": "#C99B7A",
-        "popInk": "#1A0F08"
-      },
-      "light": {
-        "ground": "#F5F5F3",
-        "tile": "#FFFFFF",
-        "tileBack": "#F1F1EE",
-        "raised": "#FFFFFF",
-        "line": "#E2E2DE",
-        "lineSoft": "#ECECE8",
-        "ink": "#1E2125",
-        "muted": "#686C73",
-        "faded": "#8A8D92",
-        "accent": "#A8486A",
-        "accentInk": "#FFFFFF",
-        "pop": "#8A5E3E",
-        "popInk": "#FFFFFF"
-      }
+    "mono": {
+      "label": "black and white, one red",
+      "dark": { "accent": "#F6F6F8", "accentInk": "#0B0B0D", "pop": "#FF5A47", "popInk": "#0B0B0D", "run": "#8E9BB0", "runInk": "#0B0B0D" },
+      "light": { "accent": "#1A1A1D", "accentInk": "#FFFFFF", "pop": "#FF6B59", "popInk": "#0B0B0D", "run": "#A3AFC2", "runInk": "#0B0B0D" }
     }
   },
-  "rules": {
-    "dark": {
-      "tile": "authored tile mixed 3.5% toward ink",
-      "tileBack": "authored tileBack mixed 5% toward ink",
-      "raised": "authored tileBack mixed 12% toward ink"
-    },
-    "light": {
-      "ground": "authored ground nudged 25% toward line",
-      "tile": "white",
-      "tileBack": "authored tile",
-      "raised": "white"
-    }
-  },
-  "elevation": {
-    "dark": {
-      "tile": "inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.065),0 2px 4px rgba(0,0,0,.45),0 14px 32px -12px rgba(0,0,0,.75)",
-      "raised": "inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--j-accent) 40%,transparent),0 28px 64px -14px rgba(0,0,0,.85),0 6px 16px rgba(0,0,0,.5)"
-    },
-    "light": {
-      "tile": "inset 0 0 0 1px rgba(46,31,39,.07),0 1px 2px rgba(46,31,39,.08),0 14px 30px -14px rgba(58,29,46,.30)",
-      "raised": "0 0 0 1px color-mix(in srgb,var(--j-accent) 30%,transparent),0 28px 64px -16px rgba(58,29,46,.40),0 6px 16px -4px rgba(58,29,46,.18)"
-    }
+  "shadow": {
+    "dark": "0 0 0 1px #363637, 0 30px 60px rgba(0, 0, 0, .8)",
+    "light": "0 0 0 1px rgba(15, 15, 18, .08), 0 24px 60px -12px rgba(15, 15, 18, .32)"
   },
   "motion": {
-    "ease": "cubic-bezier(.1,.9,.2,1)",
-    "duration": {
-      "base": "600ms",
-      "exit": "170ms",
-      "flip": "900ms"
-    }
+    "ease": "cubic-bezier(.1, .9, .2, 1)"
   },
   "type": {
-    "family": "'Geist',system-ui,-apple-system,'Segoe UI',sans-serif",
-    "scale": {
-      "title": {
-        "weight": 160,
-        "size": "clamp(76px,11.6vw,180px)",
-        "tracking": "-.068em",
-        "leading": ".88"
-      },
-      "number": {
-        "weight": 230,
-        "size": "clamp(56px,6vw,92px)",
-        "tracking": "-.05em",
-        "leading": "1"
-      },
-      "tileNumber": {
-        "weight": 240,
-        "size": "clamp(44px,4.6vw,72px)",
-        "tracking": "-.055em",
-        "leading": ".9"
-      },
-      "pivot": {
-        "weight": 330,
-        "size": "clamp(26px,2.8vw,38px)",
-        "tracking": "-.035em",
-        "leading": "1.2"
-      },
-      "body": {
-        "weight": 400,
-        "size": "16px",
-        "tracking": "0",
-        "leading": "1.55"
-      },
-      "caption": {
-        "weight": 400,
-        "size": "13.5px",
-        "tracking": ".005em",
-        "leading": "1.5"
-      }
-    }
-  },
-  "material": {
-    "_note": "Glass for the function layer: bars, pills, menus, sheets and toasts. A low fill lets the page show through; the blur keeps text readable.",
-    "blur": "28px",
-    "fill": "40%",
-    "saturate": "150%"
+    "family": "'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "weight": { "thin": 200, "light": 300, "text": 400, "strong": 500 }
   }
 }

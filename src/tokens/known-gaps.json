@@ -1,8 +1,0 @@
-{
-  "_note": "Contrast pairs that fall short of the target today. The test fails if a new gap appears or a listed gap gets fixed, so this list can only shrink on purpose. Run npm run audit for the nearest passing values.",
-  "gaps": [
-    "gulabi.dark.faded-on-tile",
-    "gulabi.light.faded-on-ground",
-    "gulabi.light.faded-on-tile"
-  ]
-}

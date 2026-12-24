@@ -1,36 +1,40 @@
 // Contrast audit for the resolved tokens. Pure functions.
-// Each check names the pair as it is used in the CSS, so a failure points at a real surface.
+// Each check names a pair as it is used in the CSS, so a failure points at a real surface.
 import { contrast, mix } from './derive.mjs';
 
+// text needs 4.5:1, graphics need 3:1
 export const CHECKS = [
-  { id: 'accent-on-ground', fg: 'accent', bg: 'ground', min: 4.5, use: 'accent text and links on the page' },
-  { id: 'accent-on-tile', fg: 'accent', bg: 'tile', min: 4.5, use: 'accent text on tiles (held status, taglines)' },
-  { id: 'accentInk-on-accent', fg: 'accentInk', bg: 'accent', min: 4.5, use: 'text on the accent tile' },
-  { id: 'faded-on-ground', fg: 'faded', bg: 'ground', min: 3, use: 'inactive pivots and nav (large type)' },
-  { id: 'pop-on-ground', fg: 'pop', bg: 'ground', min: 3, use: 'pop dots, edges and underlines (graphics, never body text)' },
-  { id: 'popInk-on-pop', fg: 'popInk', bg: 'pop', min: 4.5, use: 'text on the pop tile and pop buttons' },
-  { id: 'faded-on-tile', fg: 'faded', bg: 'tile', min: 3, use: 'placeholder and quiet text on tiles' }
+  { fg: 'ink', bg: 'ground', min: 7 },
+  { fg: 'ink', bg: 'tile', min: 7 },
+  { fg: 'ink', bg: 'raised', min: 7 },
+  { fg: 'muted', bg: 'ground', min: 4.5 },
+  { fg: 'muted', bg: 'tile', min: 4.5 },
+  { fg: 'muted', bg: 'raised', min: 4.5 },
+  { fg: 'accentInk', bg: 'accent', min: 4.5 },
+  { fg: 'popInk', bg: 'pop', min: 4.5 },
+  { fg: 'runInk', bg: 'run', min: 4.5 },
+  { fg: 'accent', bg: 'ground', min: 3 },
+  { fg: 'accent', bg: 'tile', min: 3 },
+  { fg: 'quiet', bg: 'tile', min: 3 }
 ];
 
 /** Every failing pair across all themes and modes. */
 export function audit(resolved) {
   const fails = [];
   for (const [theme, modes] of Object.entries(resolved)) {
-    for (const mode of ['dark', 'light']) {
-      const m = modes[mode];
-      for (const c of CHECKS) {
-        const ratio = contrast(m[c.fg], m[c.bg]);
-        if (ratio < c.min) {
-          fails.push({ key: `${theme}.${mode}.${c.id}`, theme, mode, check: c.id, ratio, min: c.min, fg: m[c.fg], bg: m[c.bg] });
-        }
+    for (const [mode, tokens] of Object.entries(modes)) {
+      for (const { fg, bg, min } of CHECKS) {
+        const ratio = contrast(tokens[fg], tokens[bg]);
+        if (ratio < min) fails.push({ key: `${theme}.${mode}.${fg}-on-${bg}`, ratio, min, fg: tokens[fg], bg: tokens[bg] });
       }
     }
   }
   return fails;
 }
 
-/** Smallest nudge of the foreground toward `toward` that reaches the minimum, or null. */
-export function suggest(fg, bg, min, toward) {
+/** The smallest nudge of `fg` towards black or white that reaches the minimum, or null. */
+export function suggest(fg, bg, min) {
+  const toward = contrast('#FFFFFF', bg) > contrast('#000000', bg) ? '#FFFFFF' : '#000000';
   for (let t = 0.02; t <= 1; t += 0.02) {
     const c = mix(fg, toward, t);
     if (contrast(c, bg) >= min) return c.toUpperCase();
