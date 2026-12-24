@@ -1,42 +1,46 @@
-// Live tiles: tap to flip. Pass { interval } (ms) if you want a random tile to turn itself over now and then.
-import { $$, reduced } from './util.js';
-import { tilt } from './tilt.js';
-
-/** Give each tile its column and row so the turn-in animation staggers across the grid. */
-export function placeTiles(hub) {
-  const hr = hub.getBoundingClientRect();
-  const cs = getComputedStyle(hub);
-  const cw = hr.width / cs.gridTemplateColumns.split(' ').length;
-  const rh = parseFloat(cs.gridAutoRows) || 120;
-  $$('.j-live', hub).forEach((t) => {
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--c', Math.round((r.left - hr.left) / cw));
-    t.style.setProperty('--r', Math.round((r.top - hr.top) / rh));
-  });
-}
+// Live tiles: flat, and they turn over to show something new.
 
 /**
- * Wire a .j-hub. Tiles marked data-j-live have a back face. Returns { stop, place }.
- * interval: ms between automatic flips, 0 (the default) for tap only. hold: ms a tile stays flipped.
+ * Wire a .j-live element. Existing .j-face children are kept, and missing ones are added.
+ * Returns { set, turn }. Both take (html, state), where state is '', 'pop' or 'run'. set() changes the
+ * face you see. turn() writes the back and turns the tile over; without arguments it only turns.
+ * html is trusted markup: escape anything a person typed.
  */
-export function liveTiles(hub, { interval = 0, hold = 2800 } = {}) {
-  placeTiles(hub);
-  const tiles = $$('.j-live', hub);
-  tiles.forEach((t) => {
-    tilt(t);
-    t.addEventListener('click', () => { if (t.hasAttribute('data-j-live')) t.classList.toggle('is-flip'); });
-  });
-  const live = tiles.filter((t) => t.hasAttribute('data-j-live'));
-  let timer = null;
-  if (interval > 0 && !reduced() && live.length) {
-    timer = setInterval(() => {
-      const t = live[Math.floor(Math.random() * live.length)];
-      if (t.classList.contains('is-flip')) return;
-      t.classList.add('is-flip');
-      setTimeout(() => t.classList.remove('is-flip'), hold);
-    }, interval);
+export function liveTile(el) {
+  let inner = el.querySelector('.j-live__in');
+  if (!inner) {
+    inner = document.createElement('div');
+    inner.className = 'j-live__in';
+    el.append(inner);
   }
-  const place = () => placeTiles(hub);
-  addEventListener('resize', place);
-  return { stop: () => { clearInterval(timer); removeEventListener('resize', place); }, place };
+  while (inner.children.length < 2) inner.append(Object.assign(document.createElement('div'), { className: 'j-face' }));
+  const [front, back] = inner.children;
+  let turns = 0;
+  back.inert = true;
+
+  const paint = (face, html, state = '') => {
+    face.className = state ? `j-face is-${state}` : 'j-face';
+    face.innerHTML = html;
+  };
+  return {
+    set(html, state) { paint(turns % 2 ? back : front, html, state); },
+    turn(html, state) {
+      turns += 1;
+      const [next, last] = turns % 2 ? [back, front] : [front, back];
+      if (html !== undefined) paint(next, html, state);
+      next.inert = false;
+      last.inert = true;
+      inner.style.transform = `rotateX(${turns * 180}deg)`;
+      next.classList.add('is-new');
+      next.addEventListener('animationend', () => next.classList.remove('is-new'), { once: true });
+    }
+  };
+}
+
+/** Tap to turn, for tiles written in HTML with two faces: <div class="j-live" data-j-tap>. */
+export function tapTiles(root = document) {
+  root.querySelectorAll('.j-live[data-j-tap]').forEach((el) => {
+    const tile = liveTile(el);
+    el.addEventListener('click', () => tile.turn());
+  });
 }

@@ -1,0 +1,39 @@
+/* Structure from hairlines, not boxes. */
+
+/* ---- rows: set the columns with --cols ---- */
+.j-rows { border-top: 1px solid var(--j-ink); }
+.j-row {
+  display: grid;
+  grid-template-columns: var(--cols, 1fr auto);
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  min-height: 64px;
+  border-bottom: 1px solid var(--j-line);
+  text-decoration: none;
+}
+.j-row > * { min-width: 0; }
+.j-row b { font-weight: var(--j-light); font-size: clamp(23px, 2.2vw, 30px); letter-spacing: -.045em; line-height: 1.1; transition: transform .5s var(--j-ease); }
+:is(a, button).j-row:hover b, .j-row[aria-pressed="true"] b { transform: translateX(10px); }
+.j-row[aria-pressed="true"] { border-color: var(--j-ink); }
+.j-row .end { justify-self: end; font-variant-numeric: tabular-nums; }
+
+/* a bar in a row: grey, and the accent for the one that matters. Set its length with --v, 0 to 100. */
+.j-bar { width: calc(var(--v, 0) * 1%); height: 8px; border-radius: 0 4px 4px 0; background: var(--j-quiet); transition: width .7s var(--j-ease), background .3s; }
+.j-bar.is-on, [aria-pressed="true"] .j-bar { background: var(--j-accent); }
+
+/* ---- columns with hairlines between them ---- */
+.j-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); border-top: 1px solid var(--j-ink); }
+.j-cols > * { padding: 26px 34px 30px; border-left: 1px solid var(--j-line); min-width: 0; }
+.j-cols > :first-child { padding-left: 0; border-left: 0; }
+
+/* ---- table ---- */
+.j-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.j-table th { padding: 6px 12px 6px 0; color: var(--j-muted); font-weight: var(--j-strong); text-align: left; }
+.j-table td { padding: 9px 12px 9px 0; border-top: 1px solid var(--j-line); }
+
+@media (max-width: 760px) {
+  .j-row { gap: 10px; }
+  .j-cols > * { padding-inline: 0; border-left: 0; }
+  .j-cols > * + * { border-top: 1px solid var(--j-line); }
+}

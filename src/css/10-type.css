@@ -1,0 +1,42 @@
+/* Type is the interface: Geist, thin, lowercase and large. Four weights, nothing else. */
+
+.j-title, .j-heading {
+  font-weight: var(--j-thin);
+  letter-spacing: -.062em;
+  line-height: .92;
+  margin-left: -.045em;
+  text-transform: lowercase;
+  text-wrap: balance;
+}
+.j-title { font-size: clamp(46px, 6.6vw, 106px); max-width: 16ch; }
+.j-heading { font-size: clamp(44px, 6vw, 92px); }
+.j-subheading { font-weight: var(--j-light); font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -.045em; line-height: 1.05; }
+.j-lead { font-size: clamp(18px, 1.5vw, 21px); letter-spacing: -.01em; max-width: 52ch; text-wrap: pretty; }
+.j-caption { font-size: 15px; color: var(--j-muted); }
+
+/* a figure that matters */
+.j-num {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: var(--j-thin);
+  font-size: clamp(56px, 5.8vw, 88px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.06em;
+  line-height: .86;
+}
+.j-num small { font-weight: var(--j-light); font-size: .32em; letter-spacing: -.02em; }
+
+/* rolling digits, driven by roll() */
+.j-roll { display: inline-flex; font-variant-numeric: tabular-nums; line-height: 1; }
+.j-roll > span { height: 1em; overflow: hidden; }
+.j-roll i { display: block; font-style: normal; transition: transform .7s var(--j-ease); }
+.j-roll b { display: block; height: 1em; font-weight: inherit; line-height: 1; }
+
+/* the word in a headline that turns over, driven by flipWords() */
+.j-flip { display: inline-block; position: relative; perspective: 700px; white-space: nowrap; vertical-align: bottom; transition: width .55s var(--j-ease); }
+.j-flip > span:not(.j-sr) { display: inline-block; backface-visibility: hidden; }
+.j-flip > .is-out { position: absolute; left: 0; top: 0; animation: j-flip-out .34s cubic-bezier(.55, 0, .85, .35) forwards; }
+.j-flip > .is-in { animation: j-flip-in .7s var(--j-ease) .3s both; }
+@keyframes j-flip-out { to { transform: rotateX(90deg); opacity: 0; } }
+@keyframes j-flip-in { from { transform: rotateX(-90deg); opacity: 0; } }

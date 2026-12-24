@@ -1,101 +1,147 @@
-/* Controls. Text links carry an arrow and a hairline. Actions sit in circles with a word under them.
-   Fields are one underline. Status uses form, not colour. */
+/* Controls. Everything is centred, at least 44px to touch, and says its state with a shape as well as a colour. */
 
-/* ---- link ---- */
+/* ---- button ---- */
+.j-btn {
+  --fill: var(--j-accent);
+  --print: var(--j-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--j-accent-ink);
+  font-weight: var(--j-strong);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .3s var(--j-ease);
+}
+.j-btn--quiet { --fill: var(--j-soft); --print: var(--j-accent); color: var(--j-ink); }
+.j-btn:disabled { background: none; box-shadow: inset 0 0 0 1.5px var(--j-line); color: var(--j-muted); cursor: not-allowed; }
+.j-btn:disabled::before, .j-btn:disabled::after { display: none; }
+
+/* ---- link with an arrow ---- */
 .j-link {
-  display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 450;
-  padding-block: 8px; position: relative; text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  font-size: 19px;
+  letter-spacing: -.02em;
+  text-decoration: none;
 }
-.j-link::after { content: ""; position: absolute; left: 0; right: 26px; bottom: 4px; height: 1px; background: currentColor; opacity: .35; transition: opacity .3s; }
-.j-link:hover::after { opacity: 1; }
-.j-link .ar { transition: transform .5s var(--j-ease); }
-.j-link:hover .ar { transform: translateX(5px); }
-.j-link--accent { color: var(--j-accent); }
-
-/* ---- circle action ---- */
-.j-cbtn { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--j-muted); }
-.j-cbtn .ring {
-  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--j-ink);
-  display: grid; place-items: center; color: var(--j-ink);
-  transition: background .25s, color .25s, transform .5s var(--j-ease);
+.j-link::after {
+  content: "";
+  width: 18px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(0 42%, 76% 42%, 52% 10%, 64% 0, 100% 50%, 64% 100%, 52% 90%, 76% 58%, 0 58%);
+  transition: transform .45s var(--j-ease);
 }
-.j-cbtn:hover .ring { background: var(--j-ink); color: var(--j-ground); }
-.j-cbtn:active .ring { transform: scale(.92); }
-.j-cbtn--accent .ring { border-color: var(--j-accent); color: var(--j-accent); }
-.j-cbtn--accent:hover .ring { background: var(--j-accent); color: var(--j-accent-ink); }
-.j-cbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.j-cbtn:disabled { opacity: .35; cursor: not-allowed; }
-.j-ring-sm { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--j-ink); display: grid; place-items: center; }
-.j-ring-sm svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.j-link:hover::after { transform: translateX(6px); }
 
-/* ---- status: form, not colour ----
-   sent    filled ink dot
-   held    accent dot, accent text
-   running pulsing accent ring
-   failed  hollow muted ring */
-.j-status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
-.j-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-.j-status--sent::before { background: var(--j-ink); }
-.j-status--held::before { background: var(--j-accent); }
-.j-status--held { color: var(--j-accent); }
-.j-status--run::before { border: 1.5px solid var(--j-accent); animation: j-pulse 1.2s ease-in-out infinite; }
-.j-status--fail::before { background: var(--j-pop); }
-.j-status--fail { color: var(--j-ink); }
-
-/* ---- toggle ---- */
-.j-toggle { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; }
-.j-toggle .tk { width: 46px; height: 22px; border: 1.5px solid var(--j-ink); position: relative; }
-.j-toggle .tk::after { content: ""; position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; background: var(--j-ink); transition: transform .45s var(--j-ease), background .3s; }
-.j-toggle[aria-pressed="true"] .tk { border-color: var(--j-accent); }
-.j-toggle[aria-pressed="true"] .tk::after { transform: translateX(24px); background: var(--j-accent); }
-
-/* ---- field: one underline ---- */
-.j-field { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--j-line); padding: 6px 0; min-width: min(320px, 100%); transition: border-color .3s; }
-.j-field:focus-within { border-color: var(--j-accent); }
-.j-field input { flex: 1; min-width: 0; background: none; border: 0; color: var(--j-ink); font: inherit; font-size: 15px; outline: none; }
-.j-field input::placeholder { color: var(--j-faded); }
-
-/* ---- range with a gate marker ----
-   <div class="j-range" style="--gate:80"> input + .tr .fl .gate .gl .th. rangeInit() wires the fill. */
-.j-range { position: relative; height: 34px; margin-top: 6px; }
-.j-range input { position: absolute; inset: 0; width: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.j-range .tr { position: absolute; left: 0; right: 0; top: 16px; height: 1px; background: var(--j-line); }
-.j-range .fl { position: absolute; left: 0; top: 16px; height: 1px; background: var(--j-ink); }
-.j-range .th { position: absolute; top: 9px; width: 15px; height: 15px; border-radius: 50%; background: var(--j-ink); transform: translateX(-50%); transition: transform .3s var(--j-ease); }
-.j-range input:active ~ .th { transform: translateX(-50%) scale(1.3); }
-.j-range input:focus-visible ~ .th { outline: 2px solid var(--j-accent); outline-offset: 3px; }
-.j-range .gate { position: absolute; left: calc(var(--gate, 80) * 1%); top: 6px; width: 1px; height: 21px; background: var(--j-accent); }
-.j-range .gl { position: absolute; left: calc(var(--gate, 80) * 1%); top: 28px; font-size: 12px; color: var(--j-accent); transform: translateX(-50%); white-space: nowrap; }
-.j-range.is-low .fl, .j-range.is-low .th { background: var(--j-accent); }
-
-/* ---- pivot: big lowercase words ----
-   Active in ink, the rest fade. The strip slides so the active word leads and wraps around.
-   pivot() clones the buttons once so the strip can loop. */
-.j-pivot { overflow: hidden; margin: 0 0 26px -14px; -webkit-mask: linear-gradient(90deg, #000 80%, transparent); mask: linear-gradient(90deg, #000 80%, transparent); }
-.j-pivot__strip { display: flex; gap: clamp(6px, 1vw, 12px); transition: transform .6s var(--j-ease); width: max-content; }
-.j-pivot__strip button {
-  font-weight: 330; font-size: clamp(26px, 2.8vw, 38px); letter-spacing: -.035em; line-height: 1.2;
-  color: var(--j-faded); white-space: nowrap; padding: 2px 14px 6px; border-radius: 12px;
-  transition: color .4s var(--j-ease), opacity .4s var(--j-ease), background .35s var(--j-ease);
-  text-shadow: 0 0 14px var(--j-ground), 0 0 4px var(--j-ground), 0 0 1px var(--j-ground);
+/* ---- round button, alone or with a word under it ---- */
+.j-ring {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1.5px solid var(--j-ink);
+  border-radius: 50%;
+  background: var(--j-ground);
+  transition: background .25s, color .25s, transform .3s var(--j-ease);
 }
-.j-pivot__strip button:hover { color: var(--j-muted); background: var(--j-raised); box-shadow: var(--j-shadow-tile); text-shadow: none; }
-.j-pivot__strip button.on { color: var(--j-ink); font-weight: 400; }
-.j-pivot__strip button.on:hover { color: var(--j-ink); background: transparent; box-shadow: none; }
-.j-pivot__strip button.ghost { opacity: 0; pointer-events: none; }
-.j-pivot--sm .j-pivot__strip button { font-size: clamp(20px, 2vw, 26px); }
-.j-pivot--flush { margin-bottom: 0; }
+.j-ring svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.j-ring:hover, .j-act:hover .j-ring { background: var(--j-ink); color: var(--j-ground); }
+.j-act { display: inline-grid; justify-items: center; gap: 7px; min-width: 54px; font-size: 14px; }
+/* light and dark: a half-filled disc that turns round */
+.j-mode { transition: transform .6s var(--j-ease); }
+.j-mode path { fill: currentColor; stroke: none; }
+[data-mode="light"] .j-mode { transform: rotate(180deg); }
 
-/* a wrapping row of pill choices; aria-selected marks the one in use */
-.j-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.j-chips button {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 0;
-  font: inherit; font-size: 14.5px; font-weight: 450; color: var(--j-muted); cursor: pointer;
-  background: color-mix(in srgb, var(--j-ink) 8%, transparent);
-  transition: color .3s var(--j-ease), box-shadow .3s var(--j-ease), background .3s var(--j-ease);
+/* ---- pivot: big words, the chosen one in ink ---- */
+.j-pivot { display: flex; gap: clamp(18px, 2.2vw, 32px); overflow-x: auto; scrollbar-width: none; }
+.j-pivot::-webkit-scrollbar { display: none; }
+.j-pivot button {
+  flex: none;
+  min-height: 44px;
+  color: var(--j-muted);
+  font-weight: var(--j-light);
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: color .35s, font-weight .35s var(--j-ease);
 }
-.j-chips button:hover { color: var(--j-ink); }
-.j-chips button[aria-selected="true"] {
-  color: var(--j-ink); background: color-mix(in srgb, var(--j-ink) 11%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--j-accent) 75%, transparent);
+.j-pivot button:hover { color: var(--j-ink); }
+.j-pivot [aria-pressed="true"] { color: var(--j-ink); font-weight: var(--j-text); }
+
+/* ---- status: a disc with a shape in it. The words stay in ink. ----
+   need  a diamond in the pop colour
+   run   a turning arc in the run colour
+   done  a tick in an outline
+   wait  a dashed outline */
+.j-status { display: inline-grid; grid-template-columns: 24px auto; align-items: center; gap: 10px; white-space: nowrap; }
+.j-status::before, .j-status::after { content: ""; grid-area: 1 / 1; border-radius: 50%; }
+.j-status::before { width: 24px; height: 24px; box-shadow: inset 0 0 0 1.5px var(--j-line); }
+.j-status::after { width: 12px; height: 12px; justify-self: center; }
+.j-status--need::before { background: var(--j-pop); box-shadow: none; }
+.j-status--need::after { background: var(--j-pop-ink); border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.j-status--run::before { background: var(--j-run); box-shadow: none; }
+.j-status--run::after { border: 2px solid var(--j-run-ink); border-right-color: transparent; animation: j-spin 1.8s linear infinite; }
+.j-status--done::after { background: var(--j-ink); border-radius: 0; clip-path: polygon(3% 52%, 17% 38%, 40% 60%, 83% 13%, 97% 27%, 40% 88%); }
+.j-status--wait::before { border: 1.5px dashed var(--j-muted); box-shadow: none; }
+@keyframes j-spin { to { transform: rotate(1turn); } }
+
+/* ---- checkbox, radio and switch ----
+   <label class="j-check"><input type="checkbox"> email me</label>. Use type="radio", or role="switch". */
+.j-check { display: inline-flex; align-items: center; gap: 13px; min-height: 44px; cursor: pointer; }
+.j-check input { appearance: none; display: grid; flex: none; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--j-ink); border-radius: 5px; cursor: inherit; transition: background .2s, border-color .2s; }
+.j-check input::before { content: ""; background: var(--j-accent-ink); clip-path: polygon(19% 50%, 29% 40%, 43% 55%, 72% 24%, 82% 34%, 43% 76%); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .45s var(--j-ease); }
+.j-check input:checked { background: var(--j-accent); border-color: var(--j-accent); }
+.j-check input:checked::before { opacity: 1; transform: none; }
+.j-check [type="radio"] { border-radius: 50%; }
+.j-check [type="radio"]::before { clip-path: circle(23%); }
+.j-check [role="switch"] { width: 48px; border-radius: 0; }
+.j-check [role="switch"]::before { width: 13px; height: 13px; margin: 4px; background: var(--j-ink); clip-path: none; opacity: 1; transform: none; }
+.j-check [role="switch"]:checked::before { background: var(--j-accent-ink); transform: translateX(24px); }
+
+/* ---- field: one underline that fills in when you type ----
+   <label class="j-field">job name <input></label>. Also takes a select or a textarea. */
+.j-field { display: grid; gap: 2px; color: var(--j-muted); font-size: 15px; }
+.j-field :is(input:not([type="range"]), select, textarea) {
+  appearance: none;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--j-accent), var(--j-accent)) 0 100% / 0 3px no-repeat, linear-gradient(var(--j-ink), var(--j-ink)) 0 100% / 100% 1px no-repeat;
+  color: var(--j-ink);
+  font-size: 19px;
+  letter-spacing: -.015em;
+  resize: none;
+  transition: background-size .5s var(--j-ease);
 }
+.j-field :is(input:not([type="range"]), select, textarea):focus { outline: 0; background-size: 100% 3px, 100% 1px; }
+.j-field ::placeholder { color: var(--j-muted); opacity: 1; }
+.j-field option { background: var(--j-raised); color: var(--j-ink); }
+.j-field:has(select) { position: relative; }
+.j-field:has(select)::after { content: ""; position: absolute; right: 4px; bottom: 21px; width: 9px; height: 9px; border: solid var(--j-ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+
+/* ---- range ---- */
+.j-range { appearance: none; width: 100%; height: 44px; margin: 0; background: linear-gradient(var(--j-muted), var(--j-muted)) 50% / 100% 1px no-repeat; cursor: grab; }
+.j-range::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--j-accent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--j-accent) 24%, transparent); }
+.j-range::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--j-accent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--j-accent) 24%, transparent); }
+
+/* ---- choices: small buttons in a grid, for a menu or a picker ---- */
+.j-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.j-choices button { display: grid; gap: 6px; justify-items: center; padding: 6px 6px 7px; border-radius: 8px; font-size: 14px; line-height: 1.2; }
+.j-choices button:hover { background: var(--j-soft); }
+.j-choices [aria-pressed="true"] { background: var(--j-soft); box-shadow: inset 0 0 0 1.5px var(--j-ink); font-weight: var(--j-strong); }
+.j-choices--row button { align-content: center; min-height: 40px; }
+.j-swatch { width: 100%; height: 34px; border-radius: 5px; background-color: var(--j-ground); box-shadow: inset 0 0 0 1px var(--j-line); }

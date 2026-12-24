@@ -1,60 +1,54 @@
-// Continuum: tap a title and it flies into the detail sheet; back flies it home.
+// Sheet: tap a title and it flies into a full-screen detail view. Closing flies it home.
 import { $, EASE, reduced } from './util.js';
 
-function flip(from, to, forward) {
-  const a = from.getBoundingClientRect();
-  const b = to.getBoundingClientRect();
-  const s = a.height / b.height;
-  const k = [{ transform: 'none' }, { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${s})` }];
-  return to.animate(forward ? k : k.reverse(), { duration: forward ? 420 : 620, easing: EASE, fill: forward ? 'forwards' : 'none' });
+// animate `title` between its own place and the place of `source`
+function fly(title, source, direction, duration) {
+  const from = source.getBoundingClientRect();
+  const to = title.getBoundingClientRect();
+  const away = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.height / to.height})`;
+  return title.animate({ transform: [away, 'none'] }, { duration, easing: EASE, direction, fill: direction === 'reverse' ? 'forwards' : 'none' });
 }
 
 /**
- * Markup: <div class="j-sheet j-wrap" hidden><div class="j-inner">
- *   <button class="j-cbtn j-sheet__back">...</button><p class="j-sheet__org"></p>
- *   <h2 class="j-sheet__title"></h2><div class="j-sheet__body"></div></div></div>
- * Returns { open(sourceTitleEl, { org, title, html }), close() }. `html` is trusted markup you built.
+ * <dialog class="j-sheet"><button class="j-ring j-sheet__back" aria-label="Back"></button>
+ *   <h2 class="j-sheet__title"></h2><div class="j-sheet__body"></div></dialog>
+ * Returns { open(source, { title, html }), close() }. source is the element that was tapped, and html is
+ * trusted markup: escape anything a person typed. The dialog holds focus, and Esc closes it.
  */
-export function sheet(el) {
-  const title = $('.j-sheet__title', el);
-  const body = $('.j-sheet__body', el);
-  const back = $('.j-sheet__back', el);
-  let src = null;
+export function sheet(dialog) {
+  const title = $('.j-sheet__title', dialog);
+  const body = $('.j-sheet__body', dialog);
+  const back = $('.j-sheet__back', dialog);
+  let source = null;
+  let closing = false;
 
-  function open(from, { org = '', title: t = '', html = '' } = {}) {
-    src = from;
-    $('.j-sheet__org', el).textContent = org;
-    title.textContent = t;
+  const finish = () => {
+    closing = false;
+    source.style.visibility = '';
+    dialog.close();
+    dialog.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+  };
+  const open = (from, { title: text, html = '' }) => {
+    source = from;
+    title.textContent = text;
     body.innerHTML = html;
-    el.hidden = false;
-    el.scrollTop = 0;
-    document.body.style.overflow = 'hidden';
-    body.classList.remove('j-sheet__body');
-    void el.offsetWidth;
-    body.classList.add('j-sheet__body');
-    if (!reduced() && from) {
-      flip(from, title, false);
-      el.animate([{ backgroundColor: 'transparent' }, {}], { duration: 300 });
-      from.style.visibility = 'hidden';
-    }
-    back.focus({ preventScroll: true });
-  }
-
-  function close() {
-    const done = () => {
-      el.hidden = true;
-      document.body.style.overflow = '';
-      el.getAnimations({ subtree: true }).forEach((x) => x.cancel());
-      if (src) { src.style.visibility = ''; const b = src.closest('button'); if (b) b.focus({ preventScroll: true }); }
-    };
-    if (reduced() || !src || !src.isConnected) { done(); return; }
-    body.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(40px)' }], { duration: 170, fill: 'forwards' });
-    [...el.querySelectorAll('.j-cbtn,.j-sheet__org')].forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }));
-    el.animate([{ backgroundColor: getComputedStyle(el).backgroundColor }, { backgroundColor: 'transparent' }], { duration: 420, fill: 'forwards' });
-    flip(src, title, true).onfinish = done;
-  }
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    if (reduced()) return;
+    fly(title, source, 'normal', 620);
+    source.style.visibility = 'hidden';
+    dialog.animate({ backgroundColor: ['transparent', getComputedStyle(dialog).backgroundColor] }, { duration: 300 });
+  };
+  const close = () => {
+    if (!dialog.open || closing) return;
+    if (reduced()) { finish(); return; }
+    closing = true;
+    for (const part of [body, back]) part.animate({ opacity: [1, 0] }, { duration: 150, fill: 'forwards' });
+    dialog.animate({ backgroundColor: [getComputedStyle(dialog).backgroundColor, 'transparent'] }, { duration: 420, fill: 'forwards' });
+    fly(title, source, 'reverse', 420).onfinish = finish;
+  };
 
   back.addEventListener('click', close);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.hidden) close(); });
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   return { open, close };
 }

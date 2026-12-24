@@ -1,7 +1,7 @@
 {
   "name": "jaali",
-  "version": "1.0.0",
-  "description": "A small design system: thin lowercase type, hairlines, live tiles and a lattice background. CSS tokens plus vanilla JS.",
+  "version": "2.0.0",
+  "description": "A small design system for tools and dashboards: thin lowercase type, hairlines, live tiles, plain charts and a pattern behind the page. CSS tokens plus vanilla JS.",
   "type": "module",
   "license": "MIT",
   "author": "Akshat Dhabi",
@@ -20,7 +20,8 @@
     "typography",
     "theming",
     "dark-mode",
-    "lattice",
+    "dashboard",
+    "charts",
     "jaali",
     "vanilla-js"
   ],

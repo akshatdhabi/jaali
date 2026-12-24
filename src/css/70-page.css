@@ -1,0 +1,103 @@
+/* What frames a page: the bar, and the things that float over it. */
+
+/* the bar stays, so the switch for light and dark is always in reach. Content fades out as it passes under. */
+.j-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) var(--j-pad) 10px;
+}
+.j-top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -14px;
+  z-index: -1;
+  background: linear-gradient(var(--j-ground) 62%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+/* clear at the top of the page, solid once you scroll */
+@supports (animation-timeline: scroll()) {
+  .j-top::before { animation: j-top linear both; animation-timeline: scroll(root); animation-range: 0 60px; }
+}
+@supports not (animation-timeline: scroll()) {
+  .j-top::before { opacity: 1; }
+}
+@keyframes j-top { to { opacity: 1; } }
+.j-brand { font-weight: var(--j-strong); font-size: 20px; letter-spacing: -.025em; text-decoration: none; }
+.j-nav { display: flex; gap: 22px; margin-right: auto; overflow-x: auto; scrollbar-width: none; }
+.j-nav::-webkit-scrollbar { display: none; }
+.j-nav a { padding: 8px 0; color: var(--j-muted); font-weight: var(--j-light); font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.035em; text-decoration: none; white-space: nowrap; transition: color .3s; }
+.j-nav a:hover { color: var(--j-ink); }
+.j-nav [aria-current="page"] { color: var(--j-ink); font-weight: var(--j-text); }
+.j-tools { display: flex; gap: 10px; }
+
+/* ---- menu: a popover that turns down from the bar ---- */
+.j-menu {
+  inset: calc(env(safe-area-inset-top, 0px) + 66px) var(--j-pad) auto auto;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100dvh - 90px);
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--j-radius);
+  background: var(--j-raised);
+  box-shadow: var(--j-shadow);
+  color: var(--j-ink);
+  opacity: 0;
+  transform: perspective(900px) rotateX(-20deg) translateY(-8px);
+  transform-origin: 50% 0;
+  transition: opacity .2s, transform .45s var(--j-ease), display .2s allow-discrete, overlay .2s allow-discrete;
+}
+.j-menu:popover-open { display: grid; gap: 10px; opacity: 1; transform: none; }
+@starting-style {
+  .j-menu:popover-open { opacity: 0; transform: perspective(900px) rotateX(-20deg) translateY(-8px); }
+}
+.j-menu > * + * { padding-top: 10px; border-top: 1px solid var(--j-line); }
+
+/* ---- toast ---- */
+.j-toast {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 14px 22px;
+  border-radius: 8px;
+  background: var(--j-ink);
+  color: var(--j-ground);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 24px);
+  transition: transform .5s var(--j-ease), opacity .2s, visibility .5s;
+}
+.j-toast.is-on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+/* ---- sheet: a full-screen <dialog> that the tapped title flies into ---- */
+.j-sheet {
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) var(--j-pad) 60px;
+  overflow-y: auto;
+  border: 0;
+  background: var(--j-ground);
+  color: var(--j-ink);
+}
+.j-sheet::backdrop { background: none; }
+:root:has(.j-sheet[open]) { overflow: hidden; }
+.j-sheet__title { width: fit-content; margin: 34px 0 30px; font-weight: var(--j-thin); font-size: clamp(56px, 9vw, 140px); letter-spacing: -.06em; line-height: .95; transform-origin: 0 0; }
+
+@media (max-width: 760px) {
+  .j-top { flex-wrap: wrap; gap: 0 14px; }
+  .j-nav { order: 3; width: 100%; }
+  .j-tools { margin-left: auto; }
+}
