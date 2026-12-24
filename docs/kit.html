@@ -3,182 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
 <title>kit · jaali</title>
-<meta name="description" content="Every jaali token and component: colour, themes, type, layers, tiles, motion and controls.">
+<meta name="description" content="Every part of jaali, live: colour, type, tiles, actions, choices, fields, status, lists, charts and motion.">
 <script>
+  // the saved look, before the first paint
   try {
-    var t = localStorage.getItem('jaali:theme'), m = localStorage.getItem('jaali:mode');
-    if (t) document.documentElement.dataset.theme = t;
-    if (m) { document.documentElement.dataset.mode = m; document.documentElement.style.colorScheme = m; }
-  } catch (e) {}
+    const root = document.documentElement;
+    for (const key of ['theme', 'mode', 'pattern', 'strength']) {
+      const value = localStorage.getItem('jaali:' + key);
+      if (value) root.dataset[key] = value;
+    }
+    root.style.colorScheme = { light: 'light', auto: 'light dark' }[root.dataset.mode] || 'dark';
+  } catch { /* storage is blocked */ }
 </script>
 <script type="speculationrules">
-  {"prerender":[{"where":{"selector_matches":"nav a[href$='.html'], .home-hub a"},"eagerness":"moderate"}]}
+  { "prerender": [{ "where": { "selector_matches": ".j-nav a" }, "eagerness": "moderate" }] }
 </script>
+<link rel="icon" href="assets/icon.svg">
 <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/jaali.min.css">
 <link rel="stylesheet" href="assets/docs.css">
+<script src="assets/jaali.iife.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/kit.js" defer></script>
 </head>
 <body class="jaali">
-<div class="j-pattern" id="field" data-pattern="ogee" aria-hidden="true"></div>
+<div class="j-pattern" aria-hidden="true"></div>
 
-<header class="j-top j-wrap">
-  <div class="j-inner">
-    <a class="j-brand" href="index.html" style="text-decoration:none">jaali</a>
-    <nav class="j-nav" aria-label="Docs"><a href="index.html">home</a><a href="kit.html" class="on">kit</a><a href="glass.html">glass</a><a href="flow.html">flow</a><a href="examples.html">examples</a><a href="story.html">story</a><a href="sample.html">sample</a></nav>
-    <div class="j-actions">
-      <button id="skinBtn" class="j-skin-btn" aria-label="Choose a theme" aria-expanded="false"><span class="j-ring-sm"><i></i></span></button>
-      <button id="modeBtn" aria-label="Switch light or dark"><span class="j-ring-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span></button>
+<header class="j-top">
+  <a class="j-brand" href="index.html">jaali</a>
+  <nav class="j-nav" aria-label="Pages">
+    <a href="index.html">home</a>
+    <a href="kit.html" aria-current="page">kit</a>
+    <a href="dashboards.html">dashboards</a>
+    <a href="story.html">story</a>
+  </nav>
+  <div class="j-tools">
+    <button type="button" class="j-ring" popovertarget="look" aria-label="Colour and pattern"><i class="look-dot"></i></button>
+    <button type="button" class="j-ring" data-j-mode></button>
+  </div>
+</header>
+<div id="look" class="j-menu" popover data-j-look></div>
+
+<main class="j-wrap">
+<h1 class="j-title page-title">kit</h1>
+<p class="j-lead">Every part, live. Change the colour, pattern and mode from the bar.</p>
+
+<section class="part">
+  <h2>colour<small>Three colours, one job each. Words stay in ink.</small></h2>
+  <div class="swatches" id="swatches"></div>
+</section>
+
+<section class="part">
+  <h2>type<small>Geist. Four weights: 200, 300, 400 and 500.</small></h2>
+  <div class="j-rows">
+    <div class="j-row"><span class="j-title">title</span><span class="end j-caption">j-title</span></div>
+    <div class="j-row"><span class="j-subheading">a subheading</span><span class="end j-caption">j-subheading</span></div>
+    <div class="j-row"><span class="j-num">3,115</span><span class="end j-caption">j-num</span></div>
+    <div class="j-row"><span class="j-lead">A lead paragraph, for the line under a title.</span><span class="end j-caption">j-lead</span></div>
+    <div class="j-row"><span class="j-subheading">made for <span class="j-flip" data-words="tools|dashboards|trackers">tools</span></span><span class="end j-caption">j-flip</span></div>
+  </div>
+</section>
+
+<section class="part">
+  <h2>tiles<small>Flat. They turn over to show something new. Tap them.</small></h2>
+  <div class="j-hub">
+    <div class="j-live is-wide" id="tilePop"></div>
+    <div class="j-live" id="tileRoll" data-j-tap></div>
+    <div class="j-live" data-j-tap><div class="j-live__in"><button type="button" class="j-face"><span class="j-num">24</span><span class="j-muted">the front</span></button><button type="button" class="j-face"><h3>the back</h3><span class="j-muted">j-live</span></button></div></div>
+    <div class="j-live is-wide"><div class="j-live__in"><div class="j-face is-run"><h3>backups are running</h3><p>They finish at 5 am.</p></div></div></div>
+  </div>
+</section>
+
+<section class="part">
+  <h2>actions<small>The pattern sits inside. It brightens where you point and floods on a press.</small></h2>
+  <div class="stack">
+    <div class="flow">
+      <button type="button" class="j-btn" data-toast="Saved">Save changes</button>
+      <button type="button" class="j-btn j-btn--quiet" data-toast="Nothing changed">Not now</button>
+      <button type="button" class="j-btn" disabled>Disabled</button>
+      <a class="j-link" href="dashboards.html">open the dashboards</a>
+    </div>
+    <div class="flow">
+      <button type="button" class="j-act" data-toast="Added"><span class="j-ring"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>add</button>
+      <button type="button" class="j-act" data-toast="Marked as done"><span class="j-ring"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>done</button>
+      <button type="button" class="j-act" data-toast="Trying again"><span class="j-ring"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/></svg></span>retry</button>
     </div>
   </div>
-  <div class="j-skins" id="skins"><div class="j-wrap"><div class="j-inner" id="skinRow"></div></div></div>
-  <div class="j-progress"><i id="prog"></i></div>
-</header>
+</section>
 
-<main>
-<section class="j-hero" style="padding-bottom:0"><div class="j-wrap"><div class="j-inner">
-<h1 class="j-title j-title--hero" style="white-space:normal">kit</h1>
-<p class="j-lead j-halo" style="margin-top:22px">Every token and component, live. Change the theme or mode from the top bar.</p></div></div></section>
-<div class="j-wrap"><div class="j-inner" style="margin-top:56px">
+<section class="part">
+  <h2>choices<small>Real inputs, so the keyboard and screen readers work as usual.</small></h2>
+  <div class="flow">
+    <label class="j-check"><input type="checkbox" checked>email me when a job fails</label>
+    <label class="j-check"><input type="checkbox">email me when it finishes</label>
+    <label class="j-check"><input type="radio" name="often" checked>every day</label>
+    <label class="j-check"><input type="radio" name="often">once a week</label>
+    <label class="j-check"><input type="checkbox" role="switch" checked>live</label>
+  </div>
+</section>
 
-<div class="kit-sec"><h3>colour<small>CSS custom properties, <code>--j-*</code>. Values for the theme and mode you have on.</small></h3>
-<div><div class="ctl-row" style="margin-bottom:18px"><div class="j-stretch" id="modePivot" role="tablist" aria-label="Mode"><i class="j-stretch__pill"></i><button role="tab" aria-selected="true" data-m="dark">dark</button><button role="tab" data-m="light">light</button></div><span class="j-cap" id="tokTheme"></span></div>
-<table class="tokens" id="tokTable"><thead><tr><th>token</th><th>value</th><th>use</th></tr></thead><tbody id="tokBody"></tbody></table>
-<p class="j-cap" style="margin-top:14px">One accent marks things. The pop is a tint for the one thing that needs a person. See <code>src/tokens/themes.json</code>.</p></div></div>
+<section class="part">
+  <h2>fields<small>One underline, which fills in as you type.</small></h2>
+  <div class="fields">
+    <label class="j-field">job name<input value="nightly export"></label>
+    <label class="j-field">runs on<select><option>the main worker</option><option>the backup worker</option></select></label>
+    <label class="j-field">note<textarea rows="1" placeholder="what should the next person know?"></textarea></label>
+    <label class="j-field">how many at once<input type="range" class="j-range" min="1" max="12" value="4"></label>
+  </div>
+</section>
 
-<div class="kit-sec"><h3>themes<small>Seven themes, each with a dark and a light mode. Pick one to apply it to this page.</small></h3>
-<div><div class="j-skin-list" id="themeList"></div></div></div>
+<section class="part">
+  <h2>status<small>A shape and a word, so it never rests on colour alone.</small></h2>
+  <div class="flow">
+    <span class="j-status j-status--need">needs you</span>
+    <span class="j-status j-status--run">running</span>
+    <span class="j-status j-status--done">done</span>
+    <span class="j-status j-status--wait">waiting</span>
+  </div>
+</section>
 
-<div class="kit-sec"><h3>pattern<small>A thin pattern behind the page. It drifts, leans away from your pointer and lights up near it. Pick one, and it stays for the other pages.</small></h3>
-<div><div class="j-chips" id="patList" role="tablist" aria-label="Pattern">
-<button role="tab" data-v="ogee" aria-selected="true">trellis</button>
-<button role="tab" data-v="win" aria-selected="false">windows</button>
-<button role="tab" data-v="bandhani" aria-selected="false">bandhani</button>
-<button role="tab" data-v="lehariya" aria-selected="false">lehariya</button>
-<button role="tab" data-v="none" aria-selected="false">none</button></div></div></div>
+<section class="part">
+  <h2>pivot and rows<small>The list slides in from the side you moved towards. Tap a row to open it.</small></h2>
+  <div>
+    <div class="j-pivot" id="pivot"><button type="button" data-value="today" aria-pressed="true">today</button><button type="button" data-value="week">this week</button><button type="button" data-value="later">later</button></div>
+    <div class="j-rows" id="rows"></div>
+  </div>
+</section>
 
-<div class="kit-sec"><h3>type<small>Geist, variable. Light weights, tight tracking.</small></h3>
-<div>
-<div class="spec"><div style="font-weight:160;font-size:clamp(48px,8vw,110px);letter-spacing:-.068em;line-height:.9">title</div><div class="j-cap">weight 160, up to 180px, tracking -.068em</div></div>
-<div class="spec"><div style="font-weight:230;font-size:64px;letter-spacing:-.05em;line-height:1">1,284</div><div class="j-cap">figure: weight 230, tabular numerals</div></div>
-<div class="spec"><div style="font-weight:380;font-size:28px;letter-spacing:-.035em">section heading</div><div class="j-cap">weight 380, 24 to 30px</div></div>
-<div class="spec"><div style="font-size:18px;line-height:1.5">Body copy. Weight 400, 15 to 20px.</div><div class="j-cap">body: 400, line-height 1.5</div></div>
-<div class="spec"><div class="j-cap" style="font-size:13.5px">caption, sentence case, never all caps</div><div class="j-cap">13.5px, muted</div></div>
-</div></div>
+<section class="part">
+  <h2>chart<small>One colour and a grey. No pattern. Point at it, or open the table.</small></h2>
+  <div class="j-tile" id="chart"></div>
+</section>
 
-<div class="kit-sec"><h3>layers<small>Ground, tile, raised. Raised is glass.</small></h3>
-<div><div class="j-pop-demo"><div class="j-tile base"><b>Tile</b><p class="j-cap" style="margin-top:6px">Layer 1. Edge highlight on top, soft shadow below.</p></div>
-<div class="j-raised j-pop pop" id="popDemo"><b>Raised glass</b><span>Layer 2. 40% fill, 28px blur, a thin pop edge.</span></div></div>
-<div class="layers"><div class="l0"><b>ground</b><span>flat</span></div><div class="l1"><b>tile</b><span>--j-shadow-tile</span></div><div class="l2 j-raised"><b>raised glass</b><span>.j-raised, --j-glass-blur</span></div></div></div></div>
-
-<div class="kit-sec"><h3>tiles<small>Tap a tile to flip it. Tap the wide one to pour it into a glass sheet.</small></h3>
-<div><div style="max-width:640px"><div class="minihub j-hub" id="miniHub" data-j-in style="grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:110px;max-width:640px">
-<div class="j-live j-glow is-wide" data-j-live><div class="j-live__in"><div class="j-face"><span class="j-tn1">128</span><span class="j-tl">items, front</span></div><div class="j-face j-face--back"><span class="j-tw">back face is lighter</span><span class="j-tl">flip</span></div></div></div>
-<div class="j-live j-glow is-accent"><div class="j-live__in"><div class="j-face"><span class="j-tn1">6</span><span class="j-tl">.is-accent: a number</span></div></div></div>
-<div class="j-live j-glow"><div class="j-live__in"><div class="j-face"><span class="j-tn1">3</span><span class="j-tl">plain</span></div></div></div>
-<div class="j-live is-wide" id="pourTile"><div class="j-live__in"><div class="j-face"><span class="j-tn1">24<small>px</small></span><span class="j-tl">tap to pour</span></div></div></div>
-<div class="j-live is-pop"><div class="j-live__in"><div class="j-face"><span class="j-tn1">1</span><span class="j-tl">.is-pop: a tint</span></div></div></div>
-<div class="j-live"><div class="j-live__in"><div class="j-face"><span class="j-tn1">0</span><span class="j-tl">plain</span></div></div></div>
-</div></div></div></div>
-
-<div class="kit-sec"><h3>flip word &amp; pivot<small>A flipping accent word and a sliding pivot.</small></h3>
-<div><p style="font-weight:250;font-size:clamp(36px,5vw,64px);letter-spacing:-.05em;line-height:1">built with <span class="j-flip" data-words="type|lines|a lattice|one accent">type</span></p>
-<div class="j-pivot" style="margin-top:34px"><div class="j-pivot__strip"><button class="on">today</button><button>week</button><button>month</button><button>year</button></div></div></div></div>
-
-<div class="kit-sec"><h3>liquid<small>Motion that answers an action. Each one uses the spring.</small></h3>
-<div>
-<div class="spec"><div><div class="j-stretch" id="stretchDemo" role="tablist" aria-label="Range"><i class="j-stretch__pill"></i><button role="tab" aria-selected="true">day</button><button role="tab">week</button><button role="tab">quarter</button></div></div><div class="j-cap">stretch(el). Leading edge first, trailing edge follows</div></div>
-<div class="spec"><div><button class="j-grow j-glass" id="growDemo" aria-label="New"><span class="j-grow__plus">+</span><span class="j-grow__opts"><span>new note</span><span>list</span><span>tile</span></span></button></div><div class="j-cap">grow(button). The + grows into its actions</div></div>
-<div class="spec"><div style="font-weight:250;font-size:clamp(34px,4.4vw,56px);letter-spacing:-.05em;line-height:1.15">jaali in <span class="j-melt" id="meltDemo" data-words="glass|liquid|light"></span></div><div class="j-cap">melt(el). One word melts into the next</div></div>
-<div class="spec"><div style="min-width:0"><div class="kit-car" id="carDemo"></div><div class="j-worm" id="wormDemo" style="margin-top:12px"><i></i><i></i><i></i><i></i><i></i><b></b></div></div><div class="j-cap">worm(scroller, pager). Scroll sideways</div></div>
-<div class="spec"><div><button class="j-link j-link--accent" id="toastDemo">show a toast <span class="ar">→</span></button></div><div class="j-cap">toast(title, text). Rises out of blur on the raised layer</div></div>
-</div></div>
-
-<div class="kit-sec"><h3>motion<small>One curve for every move: 600ms in, 170ms out. One spring, only for liquid parts. Press the tile.</small></h3>
-<div class="ctl-row" style="align-items:stretch">
-<svg class="curve" viewBox="0 0 220 140" aria-label="Easing curve cubic-bezier(.1,.9,.2,1)"><line class="ax" x1="10" y1="130" x2="210" y2="130"/><line class="ax" x1="10" y1="130" x2="10" y2="10"/><path d="M10 130 C30 30 50 12 210 10"/><path class="spring" d="M10 130 C70 -18 110 2 210 10"/></svg>
-<div class="press j-tile" data-j-tilt style="padding:26px;border-radius:14px;border:0"><b>press me</b><span class="j-cap">cubic-bezier(.1, .9, .2, 1)</span></div>
-<div class="demo-list" id="turnList"><div>one</div><div>two</div><div>three</div></div>
-</div></div>
-
-<div class="kit-sec"><h3>controls<small>Link, buttons, toggle, field, range and status.</small></h3>
-<div><div class="ctl-row">
-<a class="j-link j-link--accent" href="#">text link <span class="ar">→</span></a>
-<button class="j-cbtn j-cbtn--accent"><span class="ring"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>add</button>
-<button class="j-cbtn"><span class="ring"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>done</button>
-<button class="j-toggle" id="tgl" aria-pressed="false"><span class="tk"></span>notify me</button>
-<label class="j-field"><input placeholder="search" aria-label="Search"></label>
-</div>
-<div class="ctl-row" style="margin-top:30px">
-<span class="j-status j-status--sent">sent</span><span class="j-status j-status--held">held</span><span class="j-status j-status--run">running</span><span class="j-status j-status--fail">failed</span></div>
-<p class="j-cap" style="margin-top:14px">Status uses shape, not colour: filled dot, accent dot, pulsing ring, hollow ring.</p>
-<div class="j-range" id="rg" style="--gate:70;margin-top:30px;max-width:420px"><input type="range" min="0" max="100" value="82" aria-label="Score"><span class="tr"></span><span class="fl"></span><span class="gate"></span><span class="gl">gate 70</span><span class="th"></span></div>
-</div></div>
-
-<div class="kit-sec"><h3>Jaipur cues<small>Line drawings in the accent colour.</small></h3>
-<div><div class="cues">
-<div><div class="art" id="cueArch"></div><b>Amer arch</b><p>Pointed, with straight sides. Drawn once in the hero corner.</p></div>
-<div><div class="art" id="cueRos"></div><b>rosette</b><p>Blue-pottery rosette with eight petals. Closes a page.</p></div>
-<div><div class="art"><svg viewBox="0 0 120 60" style="width:100%;height:60px" aria-hidden="true"><path d="M30 0C30 12 44 18 60 30C44 42 30 48 30 60C30 48 16 42 0 30C16 18 30 12 30 0ZM90 0C90 12 104 18 120 30C104 42 90 48 90 60C90 48 76 42 60 30C76 18 90 12 90 0Z" fill="none" stroke="var(--j-accent)" stroke-width="1.2"/></svg></div><b>pattern</b><p>The one place the accent covers the page, at low opacity. Trellis, windows, bandhani or lehariya.</p></div>
-</div></div></div>
-
-<div class="kit-sec"><h3>left out<small>Tried and removed.</small></h3>
-<div class="prose"><ul class="rej">
-<li><b>45-degree chamfers</b>Looked like a different brand.</li>
-<li><b>Cloud-shaped arches</b>Pointed Amer arches only.</li>
-<li><b>Condensed caps and quirky display faces</b>Geist, thin, lowercase.</li>
-<li><b>Mono all-caps labels</b>Sentence case captions.</li>
-<li><b>Pastel status colours</b>Status is told by form.</li>
-<li><b>Dark mode as inverted light</b>Dark is designed on its own.</li>
-<li><b>Titles that slide off screen</b>Titles stay in frame.</li>
-<li><b>Pop-ins in the same colour as the surface below</b>Raised has its own colour.</li>
-<li><b>A liquid drop that follows the cursor</b>It pulled the eye off the content. Liquid motion only answers an action.</li>
-<li><b>Glass panes over reading content</b>Text under blur is hard to read. Glass stays on what floats.</li>
-<li><b>Water droplets</b>They clashed with the lattice. Liquid moves through edges and shapes, never drops.</li>
-</ul></div></div>
-
-</div></div>
-<div class="j-wrap"><div class="j-inner"><div class="j-sign"><span class="rosette-slot"></span><span>jaali is MIT licensed. Built in Bengaluru, drawn from Jaipur.</span></div></div></div>
-
+<dialog class="j-sheet" id="sheet" aria-labelledby="sheetTitle">
+  <button type="button" class="j-ring j-sheet__back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <h2 class="j-sheet__title" id="sheetTitle"></h2>
+  <div class="j-sheet__body"></div>
+</dialog>
 </main>
-
-<script src="assets/jaali.iife.js"></script>
-<script src="assets/site.js"></script>
-<script>document.querySelectorAll(".rosette-slot").forEach(function(e){e.innerHTML=Jaali.rosette()})</script><script>
-(function(){
-  var J=window.Jaali,$=J.$,$$=J.$$;
-  J.themePicker($('#themeList'));
-  $('#themeList').addEventListener('click',function(){});
-  J.liveTiles($('#miniHub'));
-  var USE={ground:'the page',tile:'content tiles',tileBack:'tile back face',raised:'glass layer, at 40%',line:'hairlines',lineSoft:'soft hairlines',ink:'text',muted:'secondary text',faded:'tertiary, disabled',accent:'primary, about 30%',accentInk:'text on primary',pop:'pop, about 10%',popInk:'text on pop'};
-  var modes=J.stretch($('#modePivot'),function(b){J.setMode(b.dataset.m);});
-  function tokens(){
-    var cs=getComputedStyle(document.documentElement),m=J.getMode();
-    $('#tokTheme').textContent='theme · '+J.getTheme();
-    var kebab=function(k){return k.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase()})};
-    $('#tokBody').innerHTML=Object.keys(USE).map(function(k){var v=cs.getPropertyValue('--j-'+kebab(k)).trim();return '<tr><td><span class="chip" style="background:'+v+'"></span>'+k+'</td><td><code>'+v.toUpperCase()+'</code></td><td>'+USE[k]+'</td></tr>'}).join('');
-  }
-  function syncMode(){var i=J.getMode()==='light'?1:0;var cur=$$('#modePivot button').findIndex(function(b){return b.getAttribute('aria-selected')==='true'});if(cur!==i)modes.select(i);}
-  tokens();syncMode();
-  new MutationObserver(function(){tokens();syncMode();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-mode']});
-  /* liquid */
-  J.stretch($('#stretchDemo'));J.grow($('#growDemo'));J.melt($('#meltDemo'));
-  $('#carDemo').innerHTML=['arch','star','rosette','ring','well'].map(function(k){return '<div>'+J.motif(k)+'<b>'+k+'</b></div>'}).join('');
-  J.worm($('#carDemo'),$('#wormDemo'));
-  $('#toastDemo').addEventListener('click',function(){J.toast('Saved','This toast rose out of blur.')});
-  var pt=$('#pourTile');pt.tabIndex=0;pt.setAttribute('role','button');
-  var pour=function(){J.pour(pt,function(b){b.innerHTML='<p class="j-cap">pour(tile, render)</p><h4>a sheet<span style="color:var(--j-pop)">.</span></h4><p>This sheet grew out of the tile you tapped. Close it with Esc, the × or a tap outside, and it pours back.</p>'})};
-  pt.addEventListener('click',pour);pt.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pour()}});
-  $('#tgl').addEventListener('click',function(){var b=this;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');});
-  J.range($('#rg'));
-  $('#cueArch').innerHTML=J.motif('arch');$('#cueRos').innerHTML=J.motif('rosette');
-  var pop=$('#popDemo');setInterval(function(){pop.style.animation='none';void pop.offsetWidth;pop.style.animation='';},6000);
-  var tl=$('#turnList'),n=0,W=[['one','two','three'],['four','five','six'],['seven','eight','nine']];
-  function fill(){tl.innerHTML=W[n%3].map(function(x){return '<div>'+x+'</div>'}).join('');J.indexKids(tl);}
-  fill();tl.classList.add('j-turn','is-in');
-  setInterval(function(){n++;J.turnstile(tl,fill);},3200);
-})();
-</script>
 </body>
 </html>

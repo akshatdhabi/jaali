@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dashboards · jaali</title>
+<meta name="description" content="Three sample dashboards in jaali: orders, support and money. Plain charts, live tiles and lists.">
+<script>
+  // the saved look, before the first paint
+  try {
+    const root = document.documentElement;
+    for (const key of ['theme', 'mode', 'pattern', 'strength']) {
+      const value = localStorage.getItem('jaali:' + key);
+      if (value) root.dataset[key] = value;
+    }
+    root.style.colorScheme = { light: 'light', auto: 'light dark' }[root.dataset.mode] || 'dark';
+  } catch { /* storage is blocked */ }
+</script>
+<script type="speculationrules">
+  { "prerender": [{ "where": { "selector_matches": ".j-nav a" }, "eagerness": "moderate" }] }
+</script>
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/jaali.min.css">
+<link rel="stylesheet" href="assets/docs.css">
+<script src="assets/jaali.iife.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/orders.js" defer></script>
+<script src="assets/support.js" defer></script>
+<script src="assets/money.js" defer></script>
+<script src="assets/dashboards.js" defer></script>
+</head>
+<body class="jaali">
+<div class="j-pattern" aria-hidden="true"></div>
+
+<header class="j-top">
+  <a class="j-brand" href="index.html">jaali</a>
+  <nav class="j-nav" aria-label="Pages">
+    <a href="index.html">home</a>
+    <a href="kit.html">kit</a>
+    <a href="dashboards.html" aria-current="page">dashboards</a>
+    <a href="story.html">story</a>
+  </nav>
+  <div class="j-tools">
+    <button type="button" class="j-ring" popovertarget="look" aria-label="Colour and pattern"><i class="look-dot"></i></button>
+    <button type="button" class="j-ring" data-j-mode></button>
+  </div>
+</header>
+<div id="look" class="j-menu" popover data-j-look></div>
+
+<main class="j-wrap">
+<div class="j-pivot views" id="views"><button type="button" data-value="orders" aria-pressed="true">orders</button><button type="button" data-value="support">support</button><button type="button" data-value="money">money</button></div>
+<div id="view"></div>
+<p class="footer j-caption">Sample data, made up.</p>
+</main>
+</body>
+</html>
