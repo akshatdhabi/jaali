@@ -2,6 +2,42 @@
 
 All notable changes to jaali. Follows [Semantic Versioning](https://semver.org/).
 
+## 2.0.0
+
+A redesign, and a breaking release. Not published to npm.
+
+**Look**
+
+- Dark is black, and it is the default. Light is a full mode of its own in every theme, with a switch you add with one attribute (`data-j-mode`). `mode: 'auto'` follows the system.
+- Twelve themes: `cobalt` (default), `sky`, `teal`, `emerald`, `lime`, `saffron`, `tangerine`, `signal`, `rani`, `violet`, `sand` and `mono`. They replace the seven from 1.0. A saved 1.0 theme that no longer exists falls back to `cobalt`.
+- Three colours, one job each: `accent`, `pop` (needs a person, always warm) and `run` (in progress, always cool). A `pop` or `run` tile is a solid fill, and only while it is true.
+- No contrast gaps. 1.0 had three on record.
+- The pattern also lives inside buttons and tiles: faint at rest, brighter where you point, and it floods a press. It has a strength, and a new motif, `stepwell`.
+- Four font weights instead of fourteen.
+
+**Added**
+
+- `chart()`: a line or columns, with a readout, a table and nothing decorative.
+- Buttons (`j-btn`), checkboxes, radios and switches (`j-check`), selects and text areas in `j-field`, tables, bars, and a menu on the Popover API.
+- `look()`, `setLook()` and `onLook()`, one place for theme, mode, pattern and strength. `lookPanel()` and `modeButton()` are the switches for it.
+- `liveTile()`, `roll()`, `slide()` and `patternTile()`.
+
+**Changed**
+
+- `setTheme`, `setMode`, `getTheme`, `getMode`, `initTheme` and `themePicker` became `setLook`, `look`, `initLook` and `lookPanel`. The `jaali:theme` event became `onLook()`.
+- `liveTiles` became `liveTile` and `tapTiles`. `glow` and `tilt` became `touch`. `countUp` became `roll`.
+- `mount()` returns `{ pattern, stop() }`.
+- `toast(message)` takes one line. `sheet()` takes a `<dialog>`. `pivot()` passes the value and the direction, and no longer wraps around.
+- Patterns are named `trellis` (was `ogee`) and `windows` (was `win`).
+- `j-status` is `--need`, `--run`, `--done` and `--wait`.
+- An idle page runs no script. `lehariya` used to redraw every frame, and now moves like the others.
+- The stylesheet is 26 KB minified, down from 58 KB. The script is 9 KB gzipped, down from 11 KB.
+- The docs are four pages: home, kit, dashboards and story.
+
+**Removed**
+
+- Glass and liquid (`stretch`, `grow`, `pour`, `worm`, `melt`, `sheen`, `materialize`), `velocity`, `focusGroup`, `scrollSpy`, the range with a gate, and the arch, rosette and card figures.
+
 ## 1.0.0
 
 Calm becomes the whole system. A breaking release. Not published to npm.
