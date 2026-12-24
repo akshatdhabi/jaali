@@ -1,9 +1,9 @@
-// Pure colour helpers and the rules that turn authored theme values into the final tokens.
-// No DOM, no I/O. Used by scripts/build.mjs and by the tests.
+// Colour helpers, and the rule that turns themes.json into the final tokens.
+// No DOM and no I/O. Used by the build, the browser code and the tests.
 
 export const ROLES = [
-  'ground', 'tile', 'tileBack', 'raised', 'line', 'lineSoft',
-  'ink', 'muted', 'faded', 'accent', 'accentInk', 'pop', 'popInk'
+  'ground', 'tile', 'raised', 'line', 'ink', 'muted', 'quiet',
+  'accent', 'accentInk', 'pop', 'popInk', 'run', 'runInk'
 ];
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -30,51 +30,10 @@ export function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/**
- * Resolve one theme in one mode to the final token set.
- * Pinned themes (gulabi) are used exactly as written.
- *
- * dark:  tile = tile mixed 3.5% toward ink
- *        tileBack = tileBack mixed 5% toward ink
- *        raised = authored tileBack mixed 12% toward ink
- * light: ground nudged 25% toward line, tile and raised white,
- *        tileBack = the authored tile
- */
-export function resolveTheme(theme, mode) {
-  const a = theme[mode];
-  const pick = (o) => {
-    const out = {};
-    for (const r of ROLES) out[r] = o[r];
-    // pop is optional: a theme without its own third colour reuses the accent
-    if (!out.pop) out.pop = o.accent;
-    if (!out.popInk) out.popInk = o.accentInk;
-    if (o.groundImage) out.groundImage = o.groundImage;
-    return out;
-  };
-  if (theme.pinned) return pick(a);
-
-  if (mode === 'dark') {
-    return pick({
-      ...a,
-      tile: mix(a.tile, a.ink, 0.035),
-      tileBack: mix(a.tileBack, a.ink, 0.05),
-      raised: mix(a.tileBack, a.ink, 0.12)
-    });
-  }
-  return pick({
-    ...a,
-    ground: mix(a.ground, a.line, 0.25),
-    tile: '#FFFFFF',
-    tileBack: a.tile,
-    raised: '#FFFFFF'
-  });
-}
+/** One theme in one mode: the shared neutrals plus the theme's three colours. */
+export const resolveTheme = (src, name, mode) => ({ ...src.base[mode], ...src.themes[name][mode] });
 
 /** { name: { dark: {...}, light: {...} } } for every theme in the source file. */
-export function resolveAll(src) {
-  const out = {};
-  for (const [name, theme] of Object.entries(src.themes)) {
-    out[name] = { dark: resolveTheme(theme, 'dark'), light: resolveTheme(theme, 'light') };
-  }
-  return out;
-}
+export const resolveAll = (src) => Object.fromEntries(Object.keys(src.themes).map((name) => [
+  name, { dark: resolveTheme(src, name, 'dark'), light: resolveTheme(src, name, 'light') }
+]));

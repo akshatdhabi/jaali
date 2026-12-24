@@ -3,45 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
 <title>story · jaali</title>
-<meta name="description" content="Why I built jaali and how it was made.">
+<meta name="description" content="Why jaali exists and how it was made, round by round.">
 <script>
+  // the saved look, before the first paint
   try {
-    var t = localStorage.getItem('jaali:theme'), m = localStorage.getItem('jaali:mode');
-    if (t) document.documentElement.dataset.theme = t;
-    if (m) { document.documentElement.dataset.mode = m; document.documentElement.style.colorScheme = m; }
-  } catch (e) {}
+    const root = document.documentElement;
+    for (const key of ['theme', 'mode', 'pattern', 'strength']) {
+      const value = localStorage.getItem('jaali:' + key);
+      if (value) root.dataset[key] = value;
+    }
+    root.style.colorScheme = { light: 'light', auto: 'light dark' }[root.dataset.mode] || 'dark';
+  } catch { /* storage is blocked */ }
 </script>
 <script type="speculationrules">
-  {"prerender":[{"where":{"selector_matches":"nav a[href$='.html'], .home-hub a"},"eagerness":"moderate"}]}
+  { "prerender": [{ "where": { "selector_matches": ".j-nav a" }, "eagerness": "moderate" }] }
 </script>
+<link rel="icon" href="assets/icon.svg">
 <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/jaali.min.css">
 <link rel="stylesheet" href="assets/docs.css">
+<script src="assets/jaali.iife.js" defer></script>
+<script src="assets/site.js" defer></script>
 </head>
 <body class="jaali">
-<div class="j-pattern" id="field" data-pattern="ogee" aria-hidden="true"></div>
+<div class="j-pattern" aria-hidden="true"></div>
 
-<header class="j-top j-wrap">
-  <div class="j-inner">
-    <a class="j-brand" href="index.html" style="text-decoration:none">jaali</a>
-    <nav class="j-nav" aria-label="Docs"><a href="index.html">home</a><a href="kit.html">kit</a><a href="glass.html">glass</a><a href="flow.html">flow</a><a href="examples.html">examples</a><a href="story.html" class="on">story</a><a href="sample.html">sample</a></nav>
-    <div class="j-actions">
-      <button id="skinBtn" class="j-skin-btn" aria-label="Choose a theme" aria-expanded="false"><span class="j-ring-sm"><i></i></span></button>
-      <button id="modeBtn" aria-label="Switch light or dark"><span class="j-ring-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span></button>
-    </div>
+<header class="j-top">
+  <a class="j-brand" href="index.html">jaali</a>
+  <nav class="j-nav" aria-label="Pages">
+    <a href="index.html">home</a>
+    <a href="kit.html">kit</a>
+    <a href="dashboards.html">dashboards</a>
+    <a href="story.html" aria-current="page">story</a>
+  </nav>
+  <div class="j-tools">
+    <button type="button" class="j-ring" popovertarget="look" aria-label="Colour and pattern"><i class="look-dot"></i></button>
+    <button type="button" class="j-ring" data-j-mode></button>
   </div>
-  <div class="j-skins" id="skins"><div class="j-wrap"><div class="j-inner" id="skinRow"></div></div></div>
-  <div class="j-progress"><i id="prog"></i></div>
 </header>
+<div id="look" class="j-menu" popover data-j-look></div>
 
-<main>
-<section class="j-hero" style="padding-bottom:0"><div class="j-wrap"><div class="j-inner">
-<h1 class="j-title j-title--hero" style="white-space:normal">story</h1>
-<p class="j-lead j-halo" style="margin-top:22px">Why I built jaali and how it was made.</p></div></div></section>
-<div class="j-wrap"><div class="j-inner" style="margin-top:56px"><div class="prose">
-<p style="font-size:14px;color:var(--j-muted)">Akshat Dhabi · Bengaluru</p>
+<main class="j-wrap">
+<h1 class="j-title page-title">story</h1>
+<p class="j-lead">Why I built jaali and how it was made.</p>
+<div class="prose">
+<p class="j-caption">Akshat Dhabi · Bengaluru</p>
 
 <h3>why I built it</h3>
 <p>I'm from Jaipur, and I like the Zune interface. I wanted my own pages and tools to have its large thin type, sliding pivots and motion, with Jaipur worked in.</p>
@@ -84,20 +91,17 @@
 <p>The second fix draws the pattern once and lets the browser move it, the way it moves a page when you scroll. You said that one was perfect. Idle cost fell to about a fifth, and nothing runs in script while the pattern drifts.</p>
 <p>Two more things I noticed by using it. Going to another page in light mode flashed dark first, because the page eased its background on load and the browser painted its default dark canvas before the styles arrived. And every click on a docs page was a pause followed by the whole page at once. Now one small stylesheet blocks the first paint, the next page is pre-rendered or prefetched as you point at its link, and the pages crossfade with the bar and the pattern held still.</p>
 
-<h3>known gaps</h3>
-<p>Some colour pairs in light mode fall below WCAG contrast. They are listed in the README with suggested fixes. I left the colours as I picked them and added a test that fails if a new gap appears.</p>
+<h3>2.0</h3>
+<p>The dark themes were never really dark, and the default was pink. In December I went back to the type and started again.</p>
+<p>The first tries went too far the other way. Block-printed flowers filled whole panels, and the fills sat off-centre on purpose, like a hand print. I didn't want flowers everywhere and I didn't want crooked buttons. Another round drew charts out of the pattern. That was worse, because a chart has one job.</p>
+<p>So the pattern got a rule. It belongs behind the page, inside the things you touch, and in a tile as it turns over. It never draws data and it is never a block of its own.</p>
+<p>The rest followed. Dark is black. Each theme has three colours, one each for the main action, for what needs you and for what is running. There are twelve themes, not all of them from Rajasthan. Light mode is one tap away on every page. Glass, liquid motion and the line figures are gone, and the stylesheet is less than half the size.</p>
 
 <h3>the name</h3>
 <p>While building it I called it Gulabi Zune. Zune is Microsoft's trademark, and I want anyone to be able to use this. The public name is <b>jaali</b>, after the lattice.</p>
 
 <p class="notice">Zune is a trademark of Microsoft. jaali is an independent project and is not affiliated with, endorsed by, or sponsored by Microsoft. It reuses no Microsoft code, fonts or assets. Type-led layout and pivots are general design approaches.</p>
-</div></div></div>
-<div class="j-wrap"><div class="j-inner"><div class="j-sign"><span class="rosette-slot"></span><span>jaali is MIT licensed. Built in Bengaluru, drawn from Jaipur.</span></div></div></div>
-
+</div>
 </main>
-
-<script src="assets/jaali.iife.js"></script>
-<script src="assets/site.js"></script>
-<script>document.querySelectorAll(".rosette-slot").forEach(function(e){e.innerHTML=Jaali.rosette()})</script>
 </body>
 </html>

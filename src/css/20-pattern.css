@@ -1,0 +1,62 @@
+/* The pattern has three places: behind the page, inside what you touch, and in a tile as it turns.
+   Never in a chart, and never as a block of its own. */
+
+/* ---- behind the page, filled by jaaliPattern() ---- */
+.j-pattern { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.j-pattern__corner { position: absolute; overflow: hidden; }
+.j-pattern__corner--end { inset: 0 0 22% 30%; }
+.j-pattern__corner--start { inset: 36% 36% 0 0; }
+.j-pattern__cloth { position: absolute; will-change: transform; }
+.j-pattern__fade { position: absolute; inset: 0; background: radial-gradient(ellipse 100% 100% at 100% 0, transparent, var(--j-ground)); }
+.j-pattern__corner--start .j-pattern__fade { background: radial-gradient(ellipse 100% 100% at 0 100%, transparent, var(--j-ground)); }
+.j-pattern__light {
+  --lens: radial-gradient(circle closest-side, rgba(0, 0, 0, .66), rgba(0, 0, 0, .4) 40%, rgba(0, 0, 0, .12) 75%, transparent);
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  will-change: transform;
+  -webkit-mask: var(--lens);
+  mask: var(--lens);
+}
+.j-pattern__through { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; will-change: transform; }
+.j-pattern__wave {
+  position: absolute;
+  width: 900px;
+  height: 900px;
+  margin: -450px;
+  border: 2px solid var(--j-accent);
+  border-radius: 50%;
+  animation: j-wave .95s cubic-bezier(.15, .7, .3, 1) forwards;
+}
+@keyframes j-wave { from { opacity: .5; transform: scale(.02); } to { opacity: 0; transform: scale(1); } }
+
+/* ---- inside what you touch: a light of radius --j-r at --j-x, --j-y, seen through the print ---- */
+@property --j-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+.j-btn, .j-face, .j-lit { position: relative; isolation: isolate; overflow: hidden; }
+.j-btn::before, .j-btn::after, .j-face::after, .j-lit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask: var(--j-print) 0 0 / var(--j-print-size);
+  mask: var(--j-print) 0 0 / var(--j-print-size);
+}
+.j-btn::after, .j-face::after, .j-lit::after {
+  background: radial-gradient(circle var(--j-r, 0px) at var(--j-x, 50%) var(--j-y, 50%), var(--print, var(--j-accent)), transparent 90%);
+  opacity: .45;
+  transition: --j-r .6s var(--j-ease);
+}
+.j-face:hover::after, .j-lit:hover::after { --j-r: 150px; }
+
+/* buttons carry it faintly at rest, and flood with it on a press */
+.j-btn::before { background: var(--print); opacity: .13; }
+.j-btn:hover::after, .j-btn:focus-visible::after { --j-r: 78px; }
+.j-btn.is-pressed::after { animation: j-flood .7s var(--j-ease); }
+@keyframes j-flood { from { --j-r: 20px; opacity: .75; } 60% { --j-r: 420px; opacity: .6; } to { --j-r: 420px; opacity: 0; } }
+
+/* a tile that has just turned over is washed with it once */
+.j-face.is-new::after { animation: j-wash 1.1s var(--j-ease); }
+@keyframes j-wash { from { --j-r: 0px; --j-x: 0px; --j-y: 100%; opacity: .9; } to { --j-r: 900px; --j-x: 0px; --j-y: 100%; opacity: 0; } }

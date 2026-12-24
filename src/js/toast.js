@@ -1,29 +1,17 @@
-// Toast: slides up on the raised layer, then leaves.
+// Toast: one line that rises from the bottom edge, then leaves.
 let el = null;
 let timer = 0;
 
-function ensure() {
-  if (el && el.isConnected) return el;
-  el = document.querySelector('.j-toast');
-  if (!el) {
+export function toast(message, { ms = 2800 } = {}) {
+  if (!el?.isConnected) {
     el = document.createElement('div');
     el.className = 'j-toast';
     el.setAttribute('role', 'status');
-    el.setAttribute('aria-live', 'polite');
     document.body.append(el);
+    void el.offsetWidth; // so the first toast animates in too
   }
-  return el;
-}
-
-/** toast('Saved', 'Three habits updated') */
-export function toast(title, sub = '', { ms = 2800 } = {}) {
-  const t = ensure();
-  const wrap = document.createElement('div');
-  const b = document.createElement('b'); b.textContent = title;
-  const s = document.createElement('span'); s.textContent = sub;
-  wrap.append(b, s);
-  t.replaceChildren(wrap);
-  t.classList.add('is-on');
+  el.textContent = message;
+  el.classList.add('is-on');
   clearTimeout(timer);
-  timer = setTimeout(() => t.classList.remove('is-on'), ms);
+  timer = setTimeout(() => el.classList.remove('is-on'), ms);
 }

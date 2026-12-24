@@ -1,0 +1,52 @@
+/* Charts are plain: one accent series, grey to compare with, hairlines, and no pattern. Drawn by chart(). */
+
+.j-chart { display: flex; flex-direction: column; gap: 14px; }
+.j-chart__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+.j-chart h3 { font-weight: var(--j-text); font-size: 22px; letter-spacing: -.03em; line-height: 1.15; }
+.j-chart__side, .j-chart__key { display: flex; align-items: center; gap: 18px; color: var(--j-muted); font-size: 15px; }
+.j-chart__key span { display: inline-flex; align-items: center; gap: 8px; }
+.j-chart__key span::before { content: ""; width: 16px; height: 3px; border-radius: 2px; background: var(--j-accent); }
+.j-chart__key span + span::before { background: var(--j-quiet); }
+.j-chart__toggle { padding: 4px 0; border-bottom: 1px solid var(--j-line); }
+.j-chart__toggle:hover { border-color: currentColor; color: var(--j-ink); }
+
+.j-chart__plot { position: relative; }
+.j-chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.j-chart [hidden] { display: none; }
+.j-chart text { fill: var(--j-muted); font: var(--j-text) 14px var(--j-font); font-variant-numeric: tabular-nums; }
+.j-chart .grid { stroke: var(--j-line); stroke-opacity: .6; }
+.j-chart .axis { stroke: var(--j-muted); }
+.j-chart .cursor { stroke: var(--j-muted); }
+.j-chart .limit { stroke: var(--j-ink); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.j-chart .line { fill: none; stroke: var(--j-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.j-chart .line--compare { stroke: var(--j-quiet); stroke-width: 2; }
+.j-chart .point { fill: var(--j-accent); stroke: var(--j-tile); stroke-width: 2; }
+.j-chart .point--compare { fill: var(--j-quiet); }
+.j-chart .column { fill: var(--j-accent); transition: fill-opacity .2s; }
+.j-chart .column--quiet { fill: var(--j-quiet); }
+/* the edge keeps a bright column readable on a white tile */
+.j-chart .column--pop { fill: var(--j-pop); stroke: color-mix(in srgb, var(--j-pop) 55%, var(--j-ink)); }
+.j-chart .column.is-dim { fill-opacity: .42; }
+
+.j-chart__tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  display: grid;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--j-ink);
+  color: var(--j-ground);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s, transform .16s var(--j-ease);
+}
+.j-chart__tip.is-on { opacity: 1; }
+.j-chart__tip b { font-weight: var(--j-strong); }
+.j-chart__table { overflow: auto; }
+.j-chart__table th { position: sticky; top: 0; background: var(--j-tile); }
+.j-chart__table :is(th, td):not(:first-child) { padding-right: 4px; text-align: right; }

@@ -1,57 +1,65 @@
 export type Mode = 'dark' | 'light';
-export interface ThemeInfo { name: string; label: string }
+export type Pattern = 'trellis' | 'windows' | 'lehariya' | 'bandhani' | 'stepwell' | 'none';
+export type Strength = 'quiet' | 'medium' | 'strong';
+export type TileState = '' | 'pop' | 'run';
+export type Tokens = Record<
+  'ground' | 'tile' | 'raised' | 'line' | 'ink' | 'muted' | 'quiet' | 'accent' | 'accentInk' | 'pop' | 'popInk' | 'run' | 'runInk',
+  string
+>;
+export interface Look { theme: string; mode: Mode; pattern: Pattern; strength: Strength }
 
 export const $: (selector: string, root?: ParentNode) => Element | null;
 export const $$: (selector: string, root?: ParentNode) => Element[];
 export const EASE: string;
+export function clamp(value: number, min?: number, max?: number): number;
+export function mix(from: string, to: string, amount: number): string;
 export function reduced(): boolean;
-export function indexKids(el: Element): void;
+export function slide(elements: Element[], direction?: 1 | -1): void;
 
-export function themes(): ThemeInfo[];
-export function getTheme(): string;
-export function getMode(): Mode;
-export function setTheme(name: string, options?: { quiet?: boolean; persist?: boolean }): void;
-export function setMode(mode: Mode, options?: { persist?: boolean }): void;
-export function toggleMode(): void;
-export function initTheme(): void;
-export function themePicker(list: HTMLElement, options?: { toggle?: HTMLElement; panel?: HTMLElement }): { repaint(): void };
-export const THEMES: Record<string, { label: string; dark: Record<string, string>; light: Record<string, string> }>;
-export const DEFAULT_THEME: string;
-
-export function flipWords(root?: ParentNode, options?: { interval?: number }): () => void;
-export function pivot(box: Element, onPick?: (button: HTMLButtonElement, index: number) => void): { select(index: number): void };
-export function turnstile(el: HTMLElement, render: () => void): void;
-export function tilt(el: HTMLElement): void;
-export function tiltAll(root?: ParentNode): void;
-export function glow(): () => void;
-export type Pattern = 'ogee' | 'win' | 'bandhani' | 'lehariya';
 export const PATTERNS: Pattern[];
-export function jaaliPattern(host: HTMLElement, options?: { pattern?: Pattern }): { set(pattern: Pattern): void; stop(): void };
-export function reveal(root?: ParentNode): () => void;
-export function countUp(el: HTMLElement, options?: { duration?: number; delay?: number }): void;
-export function liveTiles(hub: HTMLElement, options?: { interval?: number; hold?: number }): { stop(): void; place(): void };
-export function placeTiles(hub: HTMLElement): void;
-export function toast(title: string, sub?: string, options?: { ms?: number }): void;
-export function range(box: HTMLElement, onInput?: (value: number) => void): { value(): number; paint(): void };
-export function sheet(el: HTMLElement): { open(from: HTMLElement | null, content: { org?: string; title?: string; html?: string }): void; close(): void };
-export function scrollSpy(options?: { progress?: HTMLElement; links?: HTMLElement[]; sections?: string[] }): () => void;
-export function motif(kind: 'ring' | 'arch' | 'rosette' | 'star' | 'well'): string;
-export function motifs(): string[];
-export function rosette(): string;
-export function arch(): string;
-export function materialize(el: Element, on?: boolean): void;
-export function stretch(box: HTMLElement, onPick?: (tab: HTMLButtonElement, index: number, previous: number) => void): { select(index: number): void };
-export function grow(button: HTMLElement): { open(): void; close(): void };
-export function pour(tile: HTMLElement, render: (body: HTMLElement) => void): { close(): void };
-export function sheen(root?: ParentNode): () => void;
-export function worm(scroller: HTMLElement, pager: HTMLElement): { paint(): void };
-export function melt(el: HTMLElement, options?: { hold?: number; ms?: number }): () => void;
-export function mount(root?: ParentNode): () => void;
+export const STRENGTHS: Strength[];
+export const THEMES: Record<string, { label: string; dark: Tokens; light: Tokens }>;
+export function look(): Look;
+export function setLook(changes: Partial<Omit<Look, 'mode'> & { mode: Mode | 'auto' }>, options?: { persist?: boolean }): void;
+export function toggleMode(): void;
+export function initLook(): void;
+export function onLook(fn: (look: Look) => void): () => void;
 
-export function velocity(options?: { max?: number }): () => void;
-export function getVelocity(): number;
-export function onVelocity(fn: (v: number) => void): () => void;
-export function speedToTarget(px: number, ms: number, max?: number): number;
-export interface TipInfo { k?: string; t?: string; s?: string; quiet?: boolean }
-export function focusTip(): { show(info: TipInfo, x: number, y: number, owner?: object): void; hide(owner?: object): void };
-export function focusGroup(box: HTMLElement, options?: { tip?: boolean }): () => void;
+export interface PatternColours { line: string; a: string; b: string; c: string; on: string }
+export interface Light { x: number; y: number; opacity: number }
+export interface Backdrop { follow(fn: (() => Light | null) | null): void; stop(): void }
+export function patternTile(name: Exclude<Pattern, 'none'>, colours: PatternColours, scale?: number): { image: string; width: number; height: number };
+export function colours(): { ground: string; ink: string; a: string; b: string; c: string; on: string };
+export function jaaliPattern(host: HTMLElement): Backdrop;
+export function print(): () => void;
+
+export function modeButton(button: HTMLButtonElement): () => void;
+export function lookPanel(panel: HTMLElement): () => void;
+export function touch(): () => void;
+export function liveTile(el: HTMLElement): { set(html: string, state?: TileState): void; turn(html?: string, state?: TileState): void };
+export function tapTiles(root?: ParentNode): void;
+export function roll(el: HTMLElement, value: number): void;
+export function pivot(el: HTMLElement, onPick?: (value: string, direction: 1 | -1) => void): { select(value: string): void };
+export function sheet(dialog: HTMLDialogElement): { open(source: HTMLElement, content: { title: string; html?: string }): void; close(): void };
+export function toast(message: string, options?: { ms?: number }): void;
+export function flipWords(root?: ParentNode): () => void;
+export function reveal(root?: ParentNode): () => void;
+
+export interface Series { name: string; values: number[] }
+export interface ChartOptions {
+  kind?: 'line' | 'columns';
+  title: string;
+  description?: string;
+  labels: string[];
+  names?: string[];
+  series: [Series, Series?];
+  format?: (value: number) => string;
+  limit?: { value: number; label: string } | null;
+  mark?: (index: number) => 'pop' | 'quiet' | '';
+  note?: (index: number) => string;
+  height?: number;
+  ticks?: number;
+}
+export function chart(el: HTMLElement, options: ChartOptions): { set(changes: Partial<ChartOptions>): void; stop(): void };
+
+export function mount(root?: ParentNode): { pattern: Backdrop | null; stop(): void };

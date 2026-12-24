@@ -1,0 +1,43 @@
+/* Tiles: flat, 12px corners, and they turn over to show something new. */
+
+.j-tile { background: var(--j-tile); border-radius: var(--j-radius); padding: 20px 24px; }
+
+.j-hub { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(132px, 15.5vh, 150px); gap: 8px; }
+.j-live { container-type: inline-size; position: relative; min-width: 0; min-height: 132px; perspective: 1100px; border-radius: var(--j-radius); transition: transform .3s var(--j-ease); }
+.j-live.is-wide, .j-live.is-big { grid-column: span 2; }
+.j-live.is-big { grid-row: span 2; }
+.j-live[data-j-tap] { cursor: pointer; }
+.j-live__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .75s var(--j-ease); }
+
+.j-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--j-radius);
+  background: var(--j-tile);
+  color: var(--j-ink);
+  line-height: 1.4;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.j-face + .j-face { transform: rotateX(180deg); }
+/* the face turned away goes once it is past the edge, so a tile never relies on backface-visibility alone */
+.j-face[inert] { visibility: hidden; transition: visibility 0s .2s; }
+.j-face > :not(.j-btn, .j-link) { width: 100%; }
+.j-face .j-num { font-size: clamp(44px, 37cqi, 88px); }
+.j-face h3 { font-weight: var(--j-light); font-size: 27px; letter-spacing: -.045em; line-height: 1.05; }
+
+/* the two states. Each fills the tile, and only while it is true. */
+.j-face.is-pop { background: var(--j-pop); color: var(--j-pop-ink); --print: var(--j-pop-ink); }
+.j-face.is-run { background: var(--j-run); color: var(--j-run-ink); --print: var(--j-run-ink); }
+.j-face:is(.is-pop, .is-run) .j-muted { color: inherit; }
+.j-face.is-pop .j-btn { --fill: var(--j-pop-ink); --print: var(--j-pop); color: var(--j-pop); }
+
+@media (max-width: 760px) {
+  .j-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 144px; }
+}

@@ -1,270 +1,333 @@
-// The calm backdrop: a thin Rajasthani pattern behind the page.
-// It drifts slowly, leans a few pixels away from the pointer and lights up near it.
-// Corners carry it and the middle stays clear, so content stays readable.
-//
-// How it stays smooth and cheap: the pattern is drawn once. The drift is a compositor animation
-// (a transform), so the browser moves a finished picture instead of redrawing it, and it is as
-// smooth as scrolling. The corner fade is a static layer. The pointer light is a second copy of the
-// pattern, brighter, shown through a round mask that follows the pointer by transform. There is no
-// per-frame canvas drawing for ogee, win or bandhani. Lehariya flows as a wave, so it is still drawn
-// frame by frame on its own canvas.
+// The pattern: motifs from Rajasthan, drawn once to a small tile and repeated by the browser.
+//   patternTile()   one repeat as an image
+//   jaaliPattern()  the backdrop: faint in two corners, coloured in where the light falls
+//   print()         the same pattern as a CSS mask, for buttons, tiles and switches
+// Nothing is redrawn per frame. The drift and the idle light are compositor animations, and script runs
+// only while the light follows something.
+import { mix } from '../tokens/derive.mjs';
+import { look, onLook } from './look.js';
 import { reduced } from './util.js';
-import { getMode } from './theme.js';
 
-/** The four patterns. Each is drawn as a continuous screen, not as a row of small icons. */
-export const PATTERNS = ['ogee', 'win', 'bandhani', 'lehariya'];
-
-// ogee: the trellis of pointed shapes in carved stone screens
-// win: the arched windows of Hawa Mahal, each with a smaller arch inside
-// bandhani: tie-dye dots, a ring of dots round a larger one
-// lehariya: the wavy stripes of a Rajasthani turban
-const CELL = { ogee: [60, 60], win: [56, 84], bandhani: [44, 44] };
 const TAU = Math.PI * 2;
-const DRIFT = 4;        // px per second along x. y follows the cell shape so the loop is seamless
-const LEAN = 16;        // px the pattern leans away from the pointer
-const RADIUS = 240;     // how far the pointer light reaches
-const LIT_FOR = 1800;   // ms the light stays up after the pointer stops
-const FRAME = 1000 / 60;
-const DOTS = [[0, -11], [8, -8], [11, 0], [8, 8], [0, 11], [-8, 8], [-11, 0], [-8, -8]];
-const mod = (a, n) => ((a % n) + n) % n;
+const DRIFT = 5;        // px per second
+const IDLE = 3500;      // ms after the last pointer move before the light wanders off
+const WANDER = 60000;   // ms for one round of the idle light
+const STRENGTH = { quiet: 0.6, medium: 1, strong: 1.5 };
+// how far each colour stands off the ground at medium strength
+const TINT = {
+  dark: { line: 0.52, a: 0.3, b: 0.36, c: 0.22 },
+  light: { line: 0.4, a: 0.2, b: 0.55, c: 0.4 }
+};
+
+const dot = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+const ring = (g, count, radius, size) => {
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * TAU;
+    g.beginPath();
+    g.arc(Math.cos(angle) * radius, Math.sin(angle) * radius, size, 0, TAU);
+    g.stroke();
+  }
+};
+
+// Path2D does not exist on a server, so the paths are made on first use
+let paths;
+const shapes = () => (paths ||= {
+  trellis: new Path2D('M0-30C0-18 14-12 30 0C14 12 0 18 0 30C0 18-14 12-30 0C-14-12 0-18 0-30Z'),
+  arch: new Path2D('M-19 36V-2C-19-15-7-22 0-35C7-22 19-15 19-2V36Z'),
+  innerArch: new Path2D('M-10 36V2C-10-7-4-11 0-18C4-11 10-7 10 2V36Z')
+});
+
+// Each motif draws around 0,0. `at` places copies inside one w x h cell, and `cells` is how many cells
+// wide a repeat is, for motifs that vary from one copy to the next.
+// Colours: line (outlines), a, b, c (fills), ground, on (a line on top of a fill).
+const MOTIFS = {
+  // the pointed net cut into stone screens
+  trellis: {
+    w: 60, h: 60, at: [[0, 0]],
+    draw(g, colour) {
+      const { trellis } = shapes();
+      g.lineWidth = 1.1;
+      g.strokeStyle = colour.line;
+      g.stroke(trellis);
+      g.save();
+      g.scale(0.5, 0.5);
+      g.fillStyle = colour.a;
+      g.fill(trellis);
+      g.restore();
+      g.fillStyle = colour.b;
+      for (const [x, y] of [[30, 30], [-30, 30], [30, -30], [-30, -30]]) dot(g, x, y, 2.4);
+    }
+  },
+  // the windows of Hawa Mahal, some of them lit
+  windows: {
+    w: 54, h: 176, scale: 0.8, cells: 7, at: [[0, 0], [27, 88]],
+    draw(g, colour, cell, copy) {
+      const { arch, innerArch } = shapes();
+      const lit = [colour.b, null, colour.b, colour.a, null, colour.b, null][(cell * 3 + copy * 2) % 7];
+      if (lit) { g.fillStyle = lit; g.fill(arch); }
+      g.lineWidth = 1.3;
+      g.strokeStyle = colour.line;
+      g.stroke(arch);
+      g.lineWidth = 1;
+      g.strokeStyle = lit ? colour.on : colour.line;
+      g.stroke(innerArch);
+      g.beginPath();
+      g.moveTo(0, -18);
+      g.lineTo(0, 36);
+      g.stroke();
+      g.fillStyle = colour.line;
+      g.fillRect(-23, 37, 46, 2);
+    }
+  },
+  // the running stripes of a leheriya turban
+  lehariya: {
+    w: 156, h: 78, scale: 0.9, at: [[0, 0]], once: true,
+    draw(g, colour) {
+      const stripes = [[colour.a, 4.5], [colour.line, 1.1], [colour.c, 4.5], [colour.line, 1.1], [colour.b, 4.5], [colour.line, 1.1]];
+      for (let i = -12; i < 12; i++) {
+        [g.strokeStyle, g.lineWidth] = stripes[(i + 12) % 6];
+        g.beginPath();
+        for (let x = -4; x <= 160; x += 3) g.lineTo(x, i * 13 + x * 0.5 + Math.sin((x / 156) * TAU * 2) * 4.5);
+        g.stroke();
+      }
+    }
+  },
+  // tie-dye dots in rings
+  bandhani: {
+    w: 92, h: 92, scale: 0.8, at: [[0, 0], [46, 46]],
+    draw(g, colour) {
+      g.lineWidth = 1.45;
+      g.strokeStyle = colour.c;
+      ring(g, 16, 29, 1.7);
+      g.lineWidth = 2.3;
+      g.strokeStyle = colour.a;
+      ring(g, 8, 17, 2.7);
+      g.lineWidth = 4;
+      g.strokeStyle = colour.b;
+      ring(g, 1, 0, 4);
+    }
+  },
+  // the falling and rising steps of a stepwell
+  stepwell: {
+    w: 120, h: 80, scale: 0.86, at: [[0, 0], [60, 0]],
+    draw(g, colour, cell, copy) {
+      for (let step = 0; step < 5; step++) {
+        const width = (5 - step) * 24 - 10;
+        const y = (copy ? -1 : 1) * (32 - step * 15);
+        g.globalAlpha = copy ? 1 : 0.28 + 0.18 * step;
+        g.fillStyle = copy ? colour.b : colour.a;
+        if (!copy || step === 4) g.fillRect(-width / 2, y - 6.5, width, 13);
+        g.globalAlpha = 1;
+        g.lineWidth = 1.2;
+        g.strokeStyle = colour.line;
+        if (copy) g.strokeRect(-width / 2, y - 6.5, width, 13);
+      }
+    }
+  }
+};
 
 /**
- * Draw a pattern behind the page. Pass <div class="j-pattern" aria-hidden="true">: the library fills it.
- * Switch pattern with set() or by changing the element's data-pattern. Hide the pattern with
- * style.display = 'none'. Returns { set(pattern), stop() }.
+ * One repeat of a pattern as { image, width, height }, where image is a CSS url().
+ * colours: { line, a, b, c, on }. Any CSS colour works.
  */
-export function jaaliPattern(host, { pattern = 'ogee' } = {}) {
-  if (!host || host.tagName === 'CANVAS') throw new TypeError('jaaliPattern needs a <div class="j-pattern">, not a canvas');
-  // paths are made here, not at import, so the module can be imported where there is no canvas (server rendering, tests)
-  const OGEE = new Path2D('M30 0C30 12 44 18 60 30C44 42 30 48 30 60C30 48 16 42 0 30C16 18 30 12 30 0Z');
-  const WIN = new Path2D('M10 72V34C10 22 22 14 28 3C34 14 46 22 46 34V72');
-  const WIN2 = new Path2D('M19 72V37C19 29 25 24 28 17C31 24 37 29 37 37V72');
+export function patternTile(name, colours, scale = 1) {
+  const { w, h, at, cells = 1, once = false, scale: own = 1, draw } = MOTIFS[name];
+  const width = w * cells * own * scale;
+  const height = h * own * scale;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(width * 2);
+  canvas.height = Math.round(height * 2);
+  const g = canvas.getContext('2d');
+  g.scale(canvas.width / (w * cells), canvas.height / h);
+  // copies spill over the edge, so draw the neighbours too
+  const spill = once ? 0 : 1;
+  for (let y = -spill; y <= spill; y++) {
+    for (let x = -spill; x < cells + spill; x++) {
+      at.forEach(([dx, dy], copy) => {
+        g.save();
+        g.translate(x * w + dx, y * h + dy);
+        draw(g, colours, (x + cells) % cells, copy);
+        g.restore();
+      });
+    }
+  }
+  return { image: `url(${canvas.toDataURL()})`, width, height };
+}
 
-  let kind = PATTERNS.includes(pattern) ? pattern : 'ogee';
-  let W = 0, H = 0, dpr = 1, acc = '#E4789F', lightMode = false;
-  let corners = [], lightEl = null, lightTile = null, anim = null, dur = 1, legacy = null;
-  let px = -999, py = -999, nx = 0, ny = 0, sx = 0, sy = 0, tx = 0, ty = 0, seen = false, idleAt = 0, lit = false;
-  let raf = 0, lastTick = 0, stopped = false, resizeT = 0;
+/** The theme's colours as #rrggbb, read from the CSS so overrides count too. */
+export function colours() {
+  const css = getComputedStyle(document.documentElement);
+  const g = document.createElement('canvas').getContext('2d');
+  const read = (name) => { g.fillStyle = css.getPropertyValue(`--j-${name}`).trim(); return g.fillStyle; };
+  return { ground: read('ground'), ink: read('ink'), a: read('accent'), b: read('pop'), c: read('run'), on: read('accent-ink') };
+}
 
-  const readColour = () => {
-    acc = getComputedStyle(document.documentElement).getPropertyValue('--j-accent').trim() || acc;
-    lightMode = getMode() === 'light';
+const box = (className) => Object.assign(document.createElement('div'), { className });
+
+// a sheet of repeats that drifts by exactly one repeat, so the loop has no seam
+function cloth({ image, width, height }, offsetX = 0, offsetY = 0) {
+  const el = box('j-pattern__cloth');
+  el.style.background = `${image} 0 0 / ${width}px ${height}px`;
+  el.style.inset = `${-height * 2 - (offsetY % height)}px ${-width * 2}px ${-height * 2}px ${-width * 2 - (offsetX % width)}px`;
+  if (!reduced()) {
+    const drift = el.animate({ transform: ['none', `translate3d(${width}px, ${height}px, 0)`] }, { duration: (width / DRIFT) * 1000, iterations: Infinity });
+    drift.startTime = 0; // every sheet shares one clock, so they line up
+  }
+  return el;
+}
+
+/**
+ * Draw the pattern behind the page: <div class="j-pattern" aria-hidden="true"></div>.
+ * It follows the look, so change it with setLook({ pattern, strength }).
+ * Returns { follow(fn), stop() }. follow() hands the light to fn, called every frame. It returns
+ * { x, y, opacity } in viewport pixels, or null to give the light back to the pointer.
+ */
+export function jaaliPattern(host) {
+  const still = reduced();
+  let radius = 0;
+  let lens = null;      // a round window onto the bright copy of the pattern
+  let through = null;   // that copy, moved the opposite way so it stays put on the page
+  let wandering = [];
+  let leader = null;
+  let at = { x: innerWidth * 0.8, y: innerHeight * 0.25 };
+  let target = at;
+  let movedAt = -Infinity;
+  let frame = 0;
+  let resizing = 0;
+
+  const move = ({ x, y }, sign = 1) => `translate3d(${sign * (x - radius)}px, ${sign * (y - radius)}px, 0)`;
+  const place = () => {
+    lens.style.transform = move(at);
+    through.style.transform = move(at, -1);
   };
-  const div = (cls) => { const d = document.createElement('div'); d.className = cls; return d; };
-
-  function motif(g) {
-    if (kind === 'ogee') { g.stroke(OGEE); return; }
-    if (kind === 'win') { g.stroke(WIN); g.globalAlpha = 0.55; g.stroke(WIN2); g.globalAlpha = 1; return; }
-    for (const [dx, dy] of DOTS) { g.beginPath(); g.arc(dx, dy, 1.5, 0, TAU); g.fill(); }
-    g.beginPath(); g.arc(0, 0, 2.8, 0, TAU); g.fill();
-  }
-
-  // one cell of the pattern in the accent colour, drawn once
-  function makeCell() {
-    const [cw, ch] = CELL[kind];
-    const c = document.createElement('canvas');
-    c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
-    const g = c.getContext('2d');
-    g.scale(c.width / cw, c.height / ch);
-    g.strokeStyle = acc; g.fillStyle = acc; g.lineWidth = 1.1;
-    const at = kind === 'bandhani' ? [[0, 0], [cw, 0], [0, ch], [cw, ch]] : [[0, 0]];
-    for (const [x, y] of at) { g.save(); g.translate(x, y); motif(g); g.restore(); }
-    return c;
-  }
-
-  // a canvas of w x h css pixels filled with the repeating cell. Its origin is a cell origin.
-  function paint(cell, w, h) {
-    const [cw, ch] = CELL[kind];
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-    c.className = 'j-pattern-tile';
-    c.style.width = w + 'px'; c.style.height = h + 'px';
-    const g = c.getContext('2d');
-    g.scale(dpr, dpr);
-    const pat = g.createPattern(cell, 'repeat');
-    pat.setTransform(new DOMMatrix().scale(cw / cell.width, ch / cell.height));
-    g.fillStyle = pat; g.fillRect(0, 0, w, h);
-    return c;
-  }
-
-  function teardown() {
-    if (anim) { anim.cancel(); anim = null; }
-    if (legacy) { legacy.stop(); legacy = null; }
-    cancelAnimationFrame(raf); raf = 0;
-    host.replaceChildren();
-    corners = []; lightEl = null; lightTile = null; lit = false;
-  }
 
   function build() {
-    teardown();
-    readColour();
-    dpr = Math.min(1.5, devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
-    if (kind === 'lehariya') { legacy = startWaves(); return; }
+    settle();
+    host.replaceChildren();
+    lens = null;
+    const { mode, pattern, strength } = look();
+    if (pattern === 'none') return;
+    radius = innerWidth < 760 ? 210 : 330;
 
-    const [cw, ch] = CELL[kind];
-    const cell = makeCell();
-    const base = lightMode ? 0.2 : 0.24, boost = lightMode ? 0.34 : 0.42;
-    dur = cw / DRIFT * 1000;
-    const still = reduced();
-    const frames = [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${cw}px,${ch}px,0)` }];
+    const full = colours();
+    const tint = (key, colour) => mix(full.ground, colour, Math.min(1, TINT[mode][key] * STRENGTH[strength]));
+    const faint = { line: tint('line', full.a), a: tint('a', full.a), b: tint('b', full.b), c: tint('c', full.c), on: tint('line', full.a) };
+    const bright = { ...full, line: mix(full.ground, full.a, 0.8) };
 
-    // the two corners: box, and a fade (a static layer of the page colour that thickens away from the corner)
-    const boxes = [
-      { x: W * 0.38, y: 0, w: W * 0.62, h: H * 0.55, at: '100% 0%' },     // top right
-      { x: 0, y: H * 0.5, w: W * 0.46, h: H * 0.5, at: '0% 100%' }        // bottom left
-    ];
-    corners = boxes.map((b) => {
-      const el = div('j-pattern-corner');
-      el.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
-      // the canvas origin stays on the global cell grid, three cells to the left and above, so the drift never shows an edge
-      const cvn = paint(cell, b.w + cw * 5, b.h + ch * 5);
-      cvn.style.left = (mod(-b.x, cw) - cw * 3) + 'px';
-      cvn.style.top = (mod(-b.y, ch) - ch * 3) + 'px';
-      cvn.style.opacity = base;
-      const fog = div('j-pattern-fog');
-      fog.style.background = `radial-gradient(ellipse ${b.w}px ${b.h}px at ${b.at}, transparent 0%, var(--j-ground) 100%)`;
-      el.append(cvn, fog); host.append(el);
-      return { el, cvn, b };
-    });
-    if (!still) {
-      // one clock for everything: the first corner's animation. The others share its start, and the light reads it.
-      anim = corners[0].cvn.animate(frames, { duration: dur, iterations: Infinity, easing: 'linear' });
-      for (let i = 1; i < corners.length; i++) {
-        const a = corners[i].cvn.animate(frames, { duration: dur, iterations: Infinity, easing: 'linear' });
-        a.startTime = anim.startTime;
-      }
+    const tile = patternTile(pattern, faint);
+    for (const side of ['end', 'start']) {
+      const corner = box(`j-pattern__corner j-pattern__corner--${side}`);
+      host.append(corner);
+      corner.append(cloth(tile, corner.offsetLeft, corner.offsetTop), box('j-pattern__fade'));
     }
 
-    // the pointer light
-    const S = (RADIUS + 70) * 2;
-    lightEl = div('j-pattern-light');
-    lightEl.style.cssText = `width:${S}px;height:${S}px`;
-    lightTile = paint(cell, S + cw * 5, S + ch * 5);
-    lightTile.style.opacity = boost;
-    lightEl.append(lightTile); host.append(lightEl);
-    lightEl._S = S;
-    if (seen) place();
-  }
-
-  // where the drift is now, in px, from the shared clock
-  function drift() {
-    const [cw, ch] = CELL[kind];
-    if (!anim) return [0, 0];
-    const p = mod(+anim.currentTime, dur) / dur;
-    return [p * cw, p * ch];
-  }
-
-  function place() {
-    const [cw, ch] = CELL[kind];
-    const S = lightEl._S, ox = nx - S / 2, oy = ny - S / 2;
-    lightEl.style.transform = `translate3d(${ox.toFixed(1)}px,${oy.toFixed(1)}px,0)`;
-    const [dx, dy] = drift();
-    // keep the light's copy of the pattern on the same grid as the corners
-    lightTile.style.translate = `${mod(dx - sx * LEAN - ox, cw) - cw * 3}px ${mod(dy - sy * LEAN - oy, ch) - ch * 3}px`;
-    for (const c of corners) c.cvn.style.translate = `${-sx * LEAN}px ${-sy * LEAN}px`;
-  }
-
-  // runs only while the pointer is moving or the light is up, and does nothing but set a few transforms
-  function tick(now) {
-    raf = 0;
-    if (stopped || !lightEl) return;
-    const dt = Math.min(64, Math.max(1, now - (lastTick || now - FRAME))) / FRAME;
-    lastTick = now;
-    const k = (r) => 1 - Math.pow(1 - r, dt);
-    tx = px < -900 ? 0 : (px / W - 0.5) * 2; ty = py < -900 ? 0 : (py / H - 0.5) * 2;
-    sx += (tx - sx) * k(0.05); sy += (ty - sy) * k(0.05);
-    nx += (px - nx) * k(0.12); ny += (py - ny) * k(0.12);
+    lens = box('j-pattern__light');
+    lens.style.width = lens.style.height = `${radius * 2}px`;
+    through = box('j-pattern__through');
+    through.append(cloth(patternTile(pattern, bright)));
+    lens.append(through);
+    host.append(lens);
     place();
-    if (lit && performance.now() > idleAt) { lit = false; lightEl.classList.remove('is-lit'); }
-    const settling = Math.abs(tx - sx) > 0.002 || Math.abs(ty - sy) > 0.002 || Math.abs(px - nx) > 0.2 || Math.abs(py - ny) > 0.2;
-    if (lit || settling) raf = requestAnimationFrame(tick); else lastTick = 0;
+    wake();
   }
+
+  // Left alone, the light wanders. Both layers run the same path in opposite directions, so the browser
+  // can do it without script.
+  function wander() {
+    if (wandering.length) return;
+    const path = Array.from({ length: 33 }, (_, i) => ({
+      x: innerWidth * (0.74 + Math.sin((i / 32) * TAU) * 0.2),
+      y: innerHeight * (0.46 + Math.sin((i / 16) * TAU) * 0.3)
+    }));
+    for (const [el, sign] of [[lens, 1], [through, -1]]) {
+      wandering.push(
+        el.animate({ transform: [move(at, sign), move(path[0], sign)] }, { duration: 5000, easing: 'ease-in-out', fill: 'forwards' }),
+        el.animate({ transform: path.map((p) => move(p, sign)) }, { duration: WANDER, delay: 5000, iterations: Infinity })
+      );
+    }
+  }
+
+  // stop wandering where the light is now
+  function settle() {
+    if (!wandering.length) return;
+    const { m41, m42 } = new DOMMatrix(getComputedStyle(lens).transform);
+    at = { x: m41 + radius, y: m42 + radius };
+    wandering.forEach((animation) => animation.cancel());
+    wandering = [];
+  }
+
+  function tick(now) {
+    frame = 0;
+    if (!lens) return;
+    const led = leader && leader();
+    if (led) target = led;
+    lens.style.opacity = led ? led.opacity : 1;
+    const idle = !led && now - movedAt > IDLE;
+    if (idle) {
+      wander();
+    } else {
+      settle();
+      const pull = led ? 0.2 : 0.09;
+      at = { x: at.x + (target.x - at.x) * pull, y: at.y + (target.y - at.y) * pull };
+      place();
+    }
+    if (leader || !idle) wake();
+  }
+  function wake() { if (!still && !frame) frame = requestAnimationFrame(tick); }
 
   const onMove = (e) => {
-    if (reduced() || !lightEl || host.style.display === 'none') return;
-    px = e.clientX; py = e.clientY;
-    if (!seen) { nx = px; ny = py; seen = true; }
-    idleAt = performance.now() + LIT_FOR;
-    if (!lit) { lit = true; lightEl.classList.add('is-lit'); }
-    if (!raf) raf = requestAnimationFrame(tick);
+    if (e.pointerType !== 'mouse') return;
+    target = { x: e.clientX, y: e.clientY };
+    movedAt = performance.now();
+    wake();
   };
+  // a tap sends one ring of light across the cloth
+  const onDown = (e) => {
+    if (!lens || e.target.closest('input, select, textarea')) return;
+    const wave = box('j-pattern__wave');
+    wave.style.left = `${e.clientX}px`;
+    wave.style.top = `${e.clientY}px`;
+    wave.addEventListener('animationend', () => wave.remove());
+    host.append(wave);
+  };
+  const onResize = () => { clearTimeout(resizing); resizing = setTimeout(build, 200); };
 
-  // ---- lehariya: the wave flows, so it is drawn frame by frame on one canvas ----
-  function startWaves() {
-    const cv = document.createElement('canvas');
-    cv.className = 'j-pattern-legacy';
-    host.append(cv);
-    const ctx = cv.getContext('2d');
-    const t0 = performance.now();
-    let wpx = -999, wpy = -999, wnx = 0, wny = 0, near = 0, nearT = 0, idle = 0, wraf = 0, wlast = 0, off = false;
-    const fade = (x, y) => {
-      const f1 = 1 - Math.min(1, Math.hypot((W - x) / (W * 0.62), y / (H * 0.55)));
-      const f2 = 1 - Math.min(1, Math.hypot(x / (W * 0.46), (H - y) / (H * 0.5)));
-      return Math.max(f1, f2, 0);
-    };
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    function frame(now) {
-      wraf = 0;
-      if (off || document.hidden) return;
-      const still = reduced();
-      const t = still ? 0 : (now - t0) / 1000;
-      const base = lightMode ? 0.2 : 0.24, boost = lightMode ? 0.34 : 0.42;
-      if (!still) {
-        const dt = Math.min(64, Math.max(1, now - (wlast || now - FRAME))) / FRAME; wlast = now;
-        const k = (r) => 1 - Math.pow(1 - r, dt);
-        wnx += (wpx - wnx) * k(0.12); wny += (wpy - wny) * k(0.12);
-        if (performance.now() > idle) nearT = 0;
-        near += (nearT - near) * k(0.06);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = acc; ctx.lineWidth = 1.1;
-      const ang = 0.36, ca = Math.cos(ang), sa = Math.sin(ang), gap = 28, step = 44;
-      const x1 = W * ca + H * sa, y0 = -W * sa, y1 = H * ca;
-      for (let yy = y0 - gap; yy < y1 + gap; yy += gap) {
-        let ax = null, ay = null;
-        for (let xx = -step; xx < x1 + step; xx += step) {
-          const w = yy + 9 * Math.sin(xx / 70 + t * 0.55 + yy * 0.017);
-          const bx = xx * ca - w * sa, by = xx * sa + w * ca;
-          if (ax !== null) {
-            const mx = (ax + bx) / 2, my = (ay + by) / 2;
-            const n = Math.pow(Math.max(0, 1 - Math.hypot(mx - wnx, my - wny) / RADIUS), 1.6) * near;
-            const a = base * fade(mx, my) * 1.1 + n * boost;
-            if (a >= 0.015) { ctx.globalAlpha = Math.min(0.8, a); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
-          }
-          ax = bx; ay = by;
-        }
-      }
-      ctx.globalAlpha = 1;
-      if (!still) wraf = requestAnimationFrame(frame);
-    }
-    const move = (e) => { if (!reduced()) { wpx = e.clientX; wpy = e.clientY; nearT = 1; idle = performance.now() + LIT_FOR; } };
-    const vis = () => { if (!wraf && !off) wraf = requestAnimationFrame(frame); };
-    addEventListener('pointermove', move, { passive: true });
-    document.addEventListener('visibilitychange', vis);
-    wraf = requestAnimationFrame(frame);
-    return { stop() { off = true; cancelAnimationFrame(wraf); removeEventListener('pointermove', move); document.removeEventListener('visibilitychange', vis); } };
+  build();
+  const unlook = onLook(build);
+  addEventListener('resize', onResize);
+  if (!still) {
+    addEventListener('pointermove', onMove, { passive: true });
+    addEventListener('pointerdown', onDown, { passive: true });
   }
 
-  const onResize = () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!stopped) build(); }, 150); };
-  const mo = new MutationObserver(() => { if (!stopped) build(); });
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
-  const attr = new MutationObserver(() => {
-    const v = host.dataset.pattern;
-    if (PATTERNS.includes(v) && v !== kind) { kind = v; build(); }
-  });
-  attr.observe(host, { attributes: true, attributeFilter: ['data-pattern'] });
-  addEventListener('pointermove', onMove, { passive: true });
-  addEventListener('resize', onResize);
-  build();
-
   return {
-    set(next) { if (PATTERNS.includes(next) && next !== kind) { kind = next; build(); } },
+    follow(fn) { leader = fn; wake(); },
     stop() {
-      stopped = true; clearTimeout(resizeT); mo.disconnect(); attr.disconnect();
-      removeEventListener('pointermove', onMove); removeEventListener('resize', onResize);
-      teardown();
+      unlook();
+      clearTimeout(resizing);
+      cancelAnimationFrame(frame);
+      removeEventListener('resize', onResize);
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerdown', onDown);
+      lens = null;
+      host.replaceChildren();
     }
   };
+}
+
+/** Keep --j-print, the pattern as a CSS mask, in step with the look. Returns stop(). */
+export function print() {
+  const style = document.documentElement.style;
+  const clear = () => ['--j-print', '--j-print-size'].forEach((name) => style.removeProperty(name));
+  const draw = () => {
+    const { pattern } = look();
+    if (pattern === 'none') { clear(); return; }
+    const soft = 'rgba(255, 255, 255, .42)';
+    const { image, width, height } = patternTile(pattern, { line: '#fff', a: soft, b: '#fff', c: soft, on: '#fff' }, 0.52);
+    style.setProperty('--j-print', image);
+    style.setProperty('--j-print-size', `${width}px ${height}px`);
+  };
+  draw();
+  const unlook = onLook(draw);
+  return () => { unlook(); clear(); };
 }
